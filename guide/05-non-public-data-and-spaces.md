@@ -1,6 +1,6 @@
 # Chapter 5: Non-Public Data, Atproto Spaces & Server-Hosted Private Boundaries
 
-> **Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
+> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
 
 By default, every standard ATProto repository record is **completely public**—broadcast over relays and archivable by anyone on the internet. Many real-world apps (drafts, private bookmarks, classroom/course spaces, family calendars, personal task lists) genuinely need non-public data.
 

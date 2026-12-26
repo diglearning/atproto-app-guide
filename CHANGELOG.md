@@ -7,6 +7,11 @@ This project uses [Semantic Versioning](https://semver.org/) for handbook editio
 - **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
 - **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
 
+## [0.2.1] - 2026-12-26
+
+### Added
+- **Scope & Limitations** section added to `README.md`, the compiled HTML/PDF handbook intro, and `skills/atproto-web-app-guide/SKILL.md` clarifying what this guide does and does not cover (web apps vs. native mobile, free/open-source vs. commercial/payments, client/AppView vs. public PDS/Relay ops, scale ceiling, legal/regulatory caveats, and point-in-time spec freshness).
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

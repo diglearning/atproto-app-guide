@@ -1,6 +1,6 @@
 # ATProto Web App Quick Checklists & Existing-App Audit Rubric
 
-> **Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026`
+> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026`
 
 Compact verification checklists and a severity-scored Existing-App Audit Rubric usable even when this skill is installed standalone without the full `guide/` chapters.
 

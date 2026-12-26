@@ -1,7 +1,7 @@
 ---
 name: atproto-web-app-guide
 description: Best-practices architecture, security, Lexicon, AI integration, moderation, and DevOps guide for designing a new AT Protocol (ATProto) web application OR auditing and upgrading an existing ATProto codebase—from static client-only SPAs to full custom AppViews and multi-app suites.
-version: "0.2.0"
+version: "0.2.1"
 updated: "2026-12-26"
 spec_snapshot: "Late 2026"
 ---
@@ -13,6 +13,8 @@ Use this skill in **either of two modes** depending on the user's starting point
 - **Mode 2 — Auditing an Existing ATProto App (Gap Analysis):** Inspect the existing repository **without editing code first**, score gaps by severity (**Critical** / **Recommended** / **Future**), and propose a phased remediation plan.
 
 Apply **progressive disclosure**: start with the mode workflow and guardrails below, consult [`references/quick-checklists.md`](references/quick-checklists.md) for detailed review items, and open only the specific handbook chapter(s) relevant to the current subtask.
+
+> **Scope & Limitations:** This skill covers **free/open-source ATProto web apps (SPAs, PWAs, custom AppViews)** at personal-to-mid scale. It does **not** cover native iOS/Android apps, payments/monetization/commercial SaaS billing, operating a multi-tenant public PDS or full-network Relay, or formal legal/regulatory compliance (GDPR, FERPA/COPPA, DMCA). Flag those gaps explicitly to the user if their project requires them.
 
 ---
 

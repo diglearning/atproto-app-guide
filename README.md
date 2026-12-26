@@ -1,6 +1,6 @@
 # AT Protocol Web Application Guide
 
-> **Guide Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Ecosystem Snapshot:** `Late 2026` · **License:** MIT
+> **Guide Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Ecosystem Snapshot:** `Late 2026` · **License:** MIT
 
 A practical, vendor-neutral engineering handbook—and installable AI Agent Skill—for designing, building, auditing, securing, and operating open-source **AT Protocol (ATProto)** web applications.
 
@@ -24,6 +24,19 @@ Already have a working ATProto app? Use this guide—on your own or paired with 
 2. **Lexicon & Interop Audit ([Ch. 3](guide/03-lexicons-and-interoperability.md), [Ch. 4](guide/04-appviews-firehose-and-xrpc.md)):** Check CI Lexicon validation, shared community Lexicon opportunities, `/xrpc/*` + `/.well-known/did.json` readiness, per-DID firehose ordering, and `#identity`/`#account` handling.
 3. **Privacy, Security & Moderation Audit ([Ch. 5](guide/05-non-public-data-and-spaces.md), [Ch. 8](guide/08-security-anti-abuse-and-moderation.md)):** Audit SSR/client XSS sanitization, SVG/binary upload checks, SSRF IP guards, private-data leak walls, mutual `app.bsky.graph.block` enforcement, Labeler streams, and low-burnout bulk moderation controls.
 4. **AI & Operations Audit ([Ch. 6](guide/06-ai-part-1-supporting-and-moderating-agents.md), [Ch. 7](guide/07-ai-part-2-integrating-ai-into-your-app.md), [Ch. 9](guide/09-local-first-ux-and-accessibility.md), [Ch. 10](guide/10-hosting-devops-backups-and-releases.md)):** Review agent friendliness (`SKILL.md`, `/llms.txt`), embedded AI key/cap safety, WCAG 2.2 AA compliance, tested restore scripts, and emergency read-only lockdown.
+
+---
+
+## Scope & Limitations
+
+To keep this handbook practical and focused, several adjacent topics are **intentionally out of scope**:
+
+- **Web Applications Only (Not Native Mobile or Desktop Apps):** This guide targets browser-based SPAs, installable PWAs (including mobile web & Web Share Target), and web AppViews. It does **not** cover native iOS/Android/desktop development (Swift, Kotlin, React Native), custom URL-scheme OAuth callbacks, App Store / Play Store policies, OS-level secure enclaves, or native push notification gateways.
+- **Free & Open-Source Focus (Not Commercial Monetization or Payments):** Recommendations assume free, open-source, community-run, or educational apps. It does **not** cover payment processing, subscriptions, sales tax/VAT compliance, paywalled access enforcement, enterprise SAML/SCIM, or proprietary licensing models.
+- **Clients & AppViews (Not Operating Public PDSes, Relays, or Ozone Clusters):** While the guide covers running a local Dev PDS for testing and consuming Relay/Jetstream/`Tap` and Labeler streams, it is **not** an operations manual for running a multi-tenant public PDS (which carries heavy account-recovery, email delivery, blob storage, and abuse/CSAM obligations), a full-network Relay, or a dedicated Ozone Labeler deployment.
+- **Personal to Mid-Size Scale:** Default recipes (SQLite WAL + FTS5 + Litestream, single-node VPS, or Cloudflare Workers/D1, plus collection-filtered Jetstream) are tuned for personal, classroom, and community apps up to tens of thousands of users. Hyper-scale social networks indexing the entire network firehose require distributed storage, message queues, and dedicated SRE architecture beyond this handbook.
+- **Engineering Starting Point—Not Legal or Compliance Counsel:** Security, privacy, moderation, and governance templates are practical developer baselines, not formal legal advice. Applications subject to **COPPA/FERPA** (minors or student records), **GDPR**, **DMCA safe-harbor registration**, or regional online-safety regulations should consult qualified legal counsel before public launch.
+- **Point-in-Time Protocol Snapshot:** AT Protocol evolves rapidly—especially **Atproto Spaces** (`Public Beta`), OAuth Permission Sets, emerging community Lexicons, and third-party cloud/AI pricing. Always verify beta APIs and current provider pricing against upstream documentation.
 
 ---
 

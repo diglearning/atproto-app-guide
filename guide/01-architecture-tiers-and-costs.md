@@ -1,6 +1,6 @@
 # Chapter 1: Architecture Tiers & Cost Trade-Offs
 
-> **Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 The most common mistake when starting an AT Protocol (ATProto) web application is over-building on day one—spinning up a custom Relay, Postgres cluster, and firehose fleet when a static site or a \$5 single-node AppView would serve thousands of users cleanly.
 

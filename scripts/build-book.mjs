@@ -279,6 +279,7 @@ function extractSection(md, headingText) {
 const introSectionsMd = [
   '# How to Use This Guide',
   extractSection(readmeRaw, 'Two Ways to Use This Guide'),
+  extractSection(readmeRaw, 'Scope & Limitations'),
   extractSection(readmeRaw, 'Quick Architecture Decision Matrix'),
   extractSection(readmeRaw, 'Using This Guide with AI Coding Agents'),
 ]
@@ -578,7 +579,7 @@ const fullHtml = `<!DOCTYPE html>
   <section class="toc-page">
     <h2>Table of Contents</h2>
     <ul class="toc-list">
-      <li class="toc-chapter"><a href="#how-to-use"><strong>Start Here</strong> — How to Use This Guide (New Apps, Existing-App Audits &amp; AI Skill Prompts)</a></li>
+      <li class="toc-chapter"><a href="#how-to-use"><strong>Start Here</strong> — How to Use This Guide, Scope &amp; Limitations, Decision Matrix &amp; AI Prompts</a></li>
       ${tocItems}
     </ul>
   </section>
