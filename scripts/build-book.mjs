@@ -181,7 +181,7 @@ function markdownToHtml(md, chapterPrefix = '') {
         let itemText = lines[i].replace(/^\s*[-*]\s+/, '');
         i++;
         while (i < lines.length && /^\s{2,}[^\s-*]/.test(lines[i])) {
-          itemText += ' ' + lines[i].trim();
+          itemText += ' ' + lines[i].trim().replace(/^>\s*/, '');
           i++;
         }
         items.push(`<li>${renderInline(itemText)}</li>`);
@@ -266,6 +266,26 @@ function findBrowserExecutable() {
   }
   return null;
 }
+
+// Extract the "Two Ways to Use This Guide", Quick Matrix, and AI Skill intro from README.md
+const readmeRaw = fs.readFileSync(path.join(rootDir, 'README.md'), 'utf8');
+function extractSection(md, headingText) {
+  const escaped = headingText.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`^## ${escaped}\\r?\\n([\\s\\S]*?)(?=^## |(?![\\s\\S]))`, 'm');
+  const m = md.match(re);
+  return m ? `## ${headingText}\n${m[1].trim()}` : '';
+}
+
+const introSectionsMd = [
+  '# How to Use This Guide',
+  extractSection(readmeRaw, 'Two Ways to Use This Guide'),
+  extractSection(readmeRaw, 'Quick Architecture Decision Matrix'),
+  extractSection(readmeRaw, 'Using This Guide with AI Coding Agents'),
+]
+  .filter(Boolean)
+  .join('\n\n');
+
+const introParsed = markdownToHtml(introSectionsMd, 'intro');
 
 // Read all chapters
 const guideDir = path.join(rootDir, 'guide');
@@ -558,9 +578,14 @@ const fullHtml = `<!DOCTYPE html>
   <section class="toc-page">
     <h2>Table of Contents</h2>
     <ul class="toc-list">
+      <li class="toc-chapter"><a href="#how-to-use"><strong>Start Here</strong> — How to Use This Guide (New Apps, Existing-App Audits &amp; AI Skill Prompts)</a></li>
       ${tocItems}
     </ul>
   </section>
+
+  <article class="chapter" id="how-to-use">
+${introParsed.html}
+  </article>
 
   ${chapters
     .map((ch) => `<article class="chapter" id="${ch.anchor}">\n${ch.html}\n</article>`)

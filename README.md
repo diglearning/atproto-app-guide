@@ -1,19 +1,29 @@
 # AT Protocol Web Application Guide
 
-> **Guide Version:** `0.1.0` · **Last Updated:** `2026-12-26` · **ATProto Ecosystem Snapshot:** `Late 2026` · **License:** MIT
+> **Guide Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Ecosystem Snapshot:** `Late 2026` · **License:** MIT
 
-A practical, vendor-neutral engineering handbook—and installable AI Agent Skill—for designing, building, securing, and operating open-source **AT Protocol (ATProto)** web applications.
+A practical, vendor-neutral engineering handbook—and installable AI Agent Skill—for designing, building, auditing, securing, and operating open-source **AT Protocol (ATProto)** web applications.
 
-Whether you are shipping a zero-backend static site on GitHub Pages, prototyping on a Lexicon-driven AppView, or running a full-featured multi-app suite with custom indexing, private spaces, and AI workflows, this guide walks through the concrete architecture decisions, security boundaries, and real-world cost trade-offs.
+Whether you are starting from a blank folder (from a \$0 static SPA to a multi-app suite) or auditing an existing ATProto application for security, interoperability, AI workflows, and operational resilience, this guide provides concrete trade-offs and actionable checklists for both humans and AI coding agents.
 
 ---
 
-## Who This Guide Is For
+## Two Ways to Use This Guide
 
-- **Web developers new to ATProto** who want a clear mental model of DIDs, PDSes, Lexicons, OAuth 2.1, and AppViews without piecing together dozens of scattered RFCs and blog posts.
-- **Open-source maintainers & self-hosters** who want low-cost, low-burnout defaults for hosting, backups, anti-abuse, moderation, and releases.
-- **Teams building AI-native or AI-assisted ATProto apps** who need sustainable patterns for both *supporting external AI agents* and *embedding AI features safely* inside their app.
-- **AI coding agents** assisting developers with ATProto architecture, Lexicon design, security reviews, and deployment planning (via the bundled [AI Agent Skill](skills/atproto-web-app-guide/SKILL.md)).
+### Track A: Building a Brand-New ATProto App
+Follow the chapters in order to avoid over-engineering while baking in hard-to-retrofit defaults early:
+1. **Pick the simplest tier** ([Chapter 1](guide/01-architecture-tiers-and-costs.md)) — decide whether a \$0 Static SPA + Microcosm suffices before standing up a backend.
+2. **Lock down identity & Lexicons first** ([Chapter 2](guide/02-identity-oauth-and-sessions.md), [Chapter 3](guide/03-lexicons-and-interoperability.md)) — DID-keyed storage, OAuth 2.1 with granular Permission Sets, and backward-compatible Lexicons (dual-publishing to shared community schemas where appropriate).
+3. **Design ingestion & privacy walls** ([Chapter 4](guide/04-appviews-firehose-and-xrpc.md), [Chapter 5](guide/05-non-public-data-and-spaces.md)) — resumable Jetstream/`Tap` cursors, per-DID queues, `/xrpc/*` + `did.json`, and strict non-leak boundaries if handling private data.
+4. **Plan your AI, safety & UX strategy** ([Chapters 6–9](guide/06-ai-part-1-supporting-and-moderating-agents.md)) — zero-cost Agent Skills/local MCP, safe embedded AI gateways/BYOK, dual-layer XSS/SSRF/moderation defaults, offline PWA sync, local Dev PDS testing, and WCAG 2.2 AA accessibility.
+5. **Ship sustainably** ([Chapter 10](guide/10-hosting-devops-backups-and-releases.md)) — portable hosting, tested off-site backups, `/health` alerts, break-glass lockdown, and 4-gate SemVer releases.
+
+### Track B: Auditing an Existing ATProto App
+Already have a working ATProto app? Use this guide—on your own or paired with an AI coding agent—as a **gap-analysis checklist** before opening up to more users:
+1. **Identity & Auth Audit ([Ch. 2](guide/02-identity-oauth-and-sessions.md)):** Check whether any table keys on mutable handles, whether `did:web` resolves alongside `did:plc`, and whether you can migrate off `transition:generic` to granular Permission Sets.
+2. **Lexicon & Interop Audit ([Ch. 3](guide/03-lexicons-and-interoperability.md), [Ch. 4](guide/04-appviews-firehose-and-xrpc.md)):** Check CI Lexicon validation, shared community Lexicon opportunities, `/xrpc/*` + `/.well-known/did.json` readiness, per-DID firehose ordering, and `#identity`/`#account` handling.
+3. **Privacy, Security & Moderation Audit ([Ch. 5](guide/05-non-public-data-and-spaces.md), [Ch. 8](guide/08-security-anti-abuse-and-moderation.md)):** Audit SSR/client XSS sanitization, SVG/binary upload checks, SSRF IP guards, private-data leak walls, mutual `app.bsky.graph.block` enforcement, Labeler streams, and low-burnout bulk moderation controls.
+4. **AI & Operations Audit ([Ch. 6](guide/06-ai-part-1-supporting-and-moderating-agents.md), [Ch. 7](guide/07-ai-part-2-integrating-ai-into-your-app.md), [Ch. 9](guide/09-local-first-ux-and-accessibility.md), [Ch. 10](guide/10-hosting-devops-backups-and-releases.md)):** Review agent friendliness (`SKILL.md`, `/llms.txt`), embedded AI key/cap safety, WCAG 2.2 AA compliance, tested restore scripts, and emergency read-only lockdown.
 
 ---
 
@@ -39,7 +49,7 @@ Start here to choose the simplest tier that satisfies your requirements:
 | **03** | [Lexicon Design & Interoperability](guide/03-lexicons-and-interoperability.md) | NSID naming, backward-compatibility rules, DNS `_lexicon` authority publishing, dual-publishing to shared community Lexicons, portable exports |
 | **04** | [AppViews, Firehose, Backfill & XRPC](guide/04-appviews-firehose-and-xrpc.md) | Write-to-PDS / Read-from-AppView, Jetstream vs. Bluesky `Tap`, cursors, per-DID ordering, backfill, `#identity`/`#account` events, `/xrpc/*` & `did.json` |
 | **05** | [Non-Public Data & Atproto Spaces](guide/05-non-public-data-and-spaces.md) | Official Atproto Spaces (`personalspace`, `memberspace`, `managedspace`), Access Control vs. E2EE, server-hosted private fallbacks & non-leak walls |
-| **06** | [AI Part 1: Supporting & Moderating Agents](guide/06-ai-part-1-supporting-and-moderating-agents.md) | Zero-host-cost Agent Skills + local stdio MCP vs. hosted MCP costs, `llms.txt`, Review Inbox proposals, deterministic risk gates, authorship provenance |
+| **06** | [AI Part 1: Development & External Agents](guide/06-ai-part-1-supporting-and-moderating-agents.md) | AI-assisted ATProto development (SDD, `AGENTS.md`, skills), zero-cost Agent Skills + local stdio MCP vs. hosted MCP, `llms.txt`, Review Inbox, provenance |
 | **07** | [AI Part 2: Integrating AI Into Your App](guide/07-ai-part-2-integrating-ai-into-your-app.md) | Thin AI Gateway + optional Witness Proxy, OpenRouter OAuth PKCE BYOK, consumer OAuth caveats, local WebGPU/Ollama, experimental browser routers |
 | **08** | [Security, Anti-Abuse & Moderation](guide/08-security-anti-abuse-and-moderation.md) | Dual-layer XSS sanitization, SVG/binary upload safety, SSRF, rate limits & trust tiers, mutual blocks, Labeler streams, IFTAS denylists, bulk & AI-assisted triage |
 | **09** | [Local-First UX, Testing & Accessibility](guide/09-local-first-ux-and-accessibility.md) | Offline IndexedDB sync queues, isolated local Dev PDS (`127.0.0.1` RFC 8252), WCAG 2.2 AA standards, jargon-free onboarding |
@@ -49,26 +59,33 @@ Start here to choose the simplest tier that satisfies your requirements:
 
 ## Using This Guide with AI Coding Agents
 
-This repository ships an installable, progressive-disclosure **Agent Skill** at [`skills/atproto-web-app-guide/SKILL.md`](skills/atproto-web-app-guide/SKILL.md).
+This repository ships an installable, progressive-disclosure **Agent Skill** at [`skills/atproto-web-app-guide/SKILL.md`](skills/atproto-web-app-guide/SKILL.md) with standalone checklists at [`references/quick-checklists.md`](skills/atproto-web-app-guide/references/quick-checklists.md).
 
-Rather than dumping all 10 chapters into an agent's context window at once, the skill provides a compact decision tree, non-negotiable ATProto guardrails, and exact pointers to load only the chapter(s) relevant to the task at hand.
+Rather than flooding an agent's context window with all 10 chapters at once, the skill provides a compact decision tree, non-negotiable ATProto guardrails, an Existing-App Audit rubric, and pointers to load only the chapter(s) relevant to the current task.
 
 ### Install the Skill
-
-Once this repository is public (or using a git URL with access), install it into compatible agent harnesses with:
 
 ```bash
 npx skills add diglearning/atproto-app-guide
 ```
 
-Or copy `skills/atproto-web-app-guide/` into your project's `.agents/skills/` directory (and keep `guide/` accessible or link to it in your project's `AGENTS.md`).
+Or copy `skills/atproto-web-app-guide/` into your repository's `.agents/skills/` directory.
+
+### Starter Prompts for Your AI Agent
+
+- **Planning a brand-new app (Track A):**
+  > *"Use the `atproto-web-app-guide` skill to help me design a new ATProto web app for `<your idea>`. Start by interviewing me on scale, privacy, search, and budget to pick the simplest architecture tier, draft our initial Lexicons and OAuth scopes, and output a spec before writing any code."*
+- **Auditing an existing ATProto app (Track B):**
+  > *"Use the `atproto-web-app-guide` skill in Existing-App Audit mode. Inspect this repository without editing any files yet and produce a prioritized gap analysis (Critical, Recommended, Future) covering OAuth/DIDs, Lexicon compatibility, firehose reliability, privacy boundaries, XSS/SSRF/moderation, AI safety, accessibility, and DevOps/backups."*
+- **Reviewing a specific change:**
+  > *"Review this Lexicon PR against `atproto-web-app-guide` backward-compatibility rules and check whether we should dual-publish to any shared community Lexicons."*
 
 ---
 
 ## PDF & Offline Editions
 
 - **GitHub Releases:** Every tagged release (`vX.Y.Z`) automatically compiles and attaches:
-  - `atproto-web-app-guide-vX.Y.Z.pdf` — print-formatted complete handbook with cover metadata, table of contents, and page numbers.
+  - `atproto-web-app-guide-vX.Y.Z.pdf` — print-formatted complete handbook with cover metadata, table of contents, how-to-use intro, and page numbers.
   - `atproto-web-app-guide-vX.Y.Z.html` — single-file offline-readable HTML edition.
 - **Build Locally (Node.js 20+, zero npm install required):**
   ```bash

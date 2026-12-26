@@ -1,8 +1,20 @@
-# ATProto Web App Quick Checklists (Standalone Skill Reference)
+# ATProto Web App Quick Checklists & Existing-App Audit Rubric
 
-> **Version:** `0.1.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026`
+> **Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026`
 
-Compact verification checklists usable even when this skill is installed standalone without the full `guide/` chapters.
+Compact verification checklists and a severity-scored Existing-App Audit Rubric usable even when this skill is installed standalone without the full `guide/` chapters.
+
+---
+
+## Existing-App Audit Rubric (Read-Only Gap Analysis Template)
+
+When auditing an existing ATProto repository, classify each gap into one of three tiers before making any edits:
+
+| Severity | Meaning | Typical Examples |
+| :--- | :--- | :--- |
+| **Critical** | Must fix before public launch or scaling | Raw LLM API keys in frontend JS; private records written to public collections; missing XSS/SSR sanitization or inline user SVGs; SSRF without private-IP/redirect blocking; keying permissions on mutable handles; zero off-site backups of irreplaceable local DB tables |
+| **Recommended** | High-leverage ATProto & operational hardening | Migrating `transition:generic` to granular Permission Sets; adding `did:web` support; per-DID firehose ordering & `#identity`/`#account` handling; mutual `app.bsky.graph.block` enforcement; `subscribeLabels` stream; bulk dry-run moderation + 1-click panic locks; `/.well-known/did.json`; WCAG 2.2 AA fixes |
+| **Future** | Valuable upgrades once core is solid | Dual-publishing to shared community Lexicons (`site.standard.*`, `community.lexicon.*`); Microcosm `Slingshot`/`Constellation` edge caching; cross-subdomain `COOKIE_DOMAIN` SSO; portable Agent Skill (`SKILL.md`) + `/llms.txt`; Witness Proxy signed AI receipts |
 
 ---
 
@@ -29,7 +41,7 @@ Compact verification checklists usable even when this skill is installed standal
 - [ ] `time_us` cursor persisted periodically and on `SIGTERM`, resuming with a small overlap window (~5s) into strictly idempotent handlers.
 - [ ] Events serialized **per DID** (`PerDidEventQueue`) so rapid create→update→delete cannot race.
 - [ ] Durable `background_jobs` table backs relay/PDS historical backfill (`listReposByCollection` + `listRecords`).
-- [ ] Ingestor handles modern `kind: "identity"` and `kind: "account"` (`deleted`, `deactivated`, `suspended`, `takendown`) events.
+- [ ] Ingestor handles modern `kind: "identity"` and `kind: "account"` (`deleted`, `deactivated`, `suspended`, `takendown`) events (no deprecated `#tombstone`/`#migrate`).
 - [ ] Standard `/xrpc/<nsid>` routes and `GET /.well-known/did.json` served for `atproto-proxy` compatibility.
 - [ ] Instance indexing mode configurable (`network` | `registered-only` | `allowlist`) plus user unindex & `noindex` opt-outs.
 
@@ -40,7 +52,8 @@ Compact verification checklists usable even when this skill is installed standal
 - [ ] Private data excluded from public XRPC lists, RSS/sitemaps, public backlink counts, and SQL-filtered inside FTS queries.
 - [ ] All private API/HTML responses emit `Cache-Control: private, no-store` and private media verifies membership before streaming.
 
-## E. AI Integration Checklist
+## E. AI Development, External Agents & Embedded AI Checklist
+- [ ] **AI-Assisted Development:** Repo ships concise `AGENTS.md` (+ `CLAUDE.md`), repo-local `lexicon-change` / `verify-pr` skills, CI Lexicon checks, and AI PR disclosure policy in `CONTRIBUTING.md`.
 - [ ] **External Agents:** Portable `SKILL.md` + optional local `stdio` MCP + `/llms.txt` shipped before considering any hosted remote MCP server.
 - [ ] **Agent Safety:** Deterministic risk gates (schema/size/quota/no bulk destructive writes) + Review Inbox approval + transparent `authors`/`editedBy`/`reviewedBy`/`aiDisclosure` provenance.
 - [ ] **Embedded AI:** Zero raw LLM API keys in frontend JS or `VITE_*` env vars.
@@ -52,5 +65,6 @@ Compact verification checklists usable even when this skill is installed standal
 - [ ] SSRF protection blocks private/loopback/metadata IPs on all outbound fetches AND redirect hops, with strict timeouts & size caps.
 - [ ] Sliding-window IP + DID rate limits, new-account probation trust tiers, and invite-only/controlled default onboarding for fresh deploys.
 - [ ] Mutual `app.bsky.graph.block` enforced; live `com.atproto.label.subscribeLabels` stream + shared denylists (`#modlist` / IFTAS); delegated mods, dry-run bulk actions, 1-click panic locks, audit log, and Terms/Guidelines/Privacy/Appeals pages.
+- [ ] **AI Moderation Triage (if enabled):** Untrusted user content isolated from system instructions (prompt-injection resistant), structured JSON triage output only, daily spend caps, and **never auto-banning humans without review**.
 - [ ] Offline IndexedDB sync queue (`swapRecord` conflict UX), isolated `127.0.0.1` local Dev PDS test loop, WCAG 2.2 AA compliance, and jargon-free onboarding.
 - [ ] Atomic SQLite backups (`VACUUM INTO` + Litestream → R2) tested with real restores, `/health` + `/metrics`, auto-detecting `ALERT_WEBHOOK_URL`, Break-Glass Read-Only Lockdown, non-root container + `SIGTERM` WAL checkpoint, and 4-gate SemVer releases.

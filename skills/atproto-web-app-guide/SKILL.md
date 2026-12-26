@@ -1,18 +1,22 @@
 ---
 name: atproto-web-app-guide
-description: Best-practices architecture, security, Lexicon, AI integration, moderation, and DevOps guide for designing, building, reviewing, or deploying any open-source AT Protocol (ATProto) web application—from static client-only SPAs to full custom AppViews and multi-app suites.
-version: "0.1.0"
+description: Best-practices architecture, security, Lexicon, AI integration, moderation, and DevOps guide for designing a new AT Protocol (ATProto) web application OR auditing and upgrading an existing ATProto codebase—from static client-only SPAs to full custom AppViews and multi-app suites.
+version: "0.2.0"
 updated: "2026-12-26"
 spec_snapshot: "Late 2026"
 ---
 
 # AT Protocol Web Application Guide (Agent Skill)
 
-Use this skill when designing, implementing, reviewing, or troubleshooting an AT Protocol web application. Apply **progressive disclosure**: use the decision tree and guardrails below first, read [`references/quick-checklists.md`](references/quick-checklists.md) for concrete review criteria, and open only the specific handbook chapter(s) relevant to your task.
+Use this skill in **either of two modes** depending on the user's starting point:
+- **Mode 1 — Building a New ATProto App (Greenfield):** Help choose the simplest architecture tier, draft backward-compatible Lexicons and OAuth scopes, and write a clear spec before coding.
+- **Mode 2 — Auditing an Existing ATProto App (Gap Analysis):** Inspect the existing repository **without editing code first**, score gaps by severity (**Critical** / **Recommended** / **Future**), and propose a phased remediation plan.
+
+Apply **progressive disclosure**: start with the mode workflow and guardrails below, consult [`references/quick-checklists.md`](references/quick-checklists.md) for detailed review items, and open only the specific handbook chapter(s) relevant to the current subtask.
 
 ---
 
-## 1. Architecture Decision Tree
+## 1. Mode 1 — Greenfield Architecture Decision Tree
 
 Pick the **lowest-complexity tier** that fits the user's requirements:
 
@@ -26,28 +30,55 @@ Pick the **lowest-complexity tier** that fits the user's requirements:
 4. **Building multiple connected apps under one domain/organization?**
    - → **Tier 4: Multi-App Suite** — use **subdomain-per-app** (`app1.example.org`, `app2.example.org`, never subpaths), share one server early, and share signed `HttpOnly` sessions via optional `COOKIE_DOMAIN=.example.org`.
 
+Before writing implementation code on a new app, produce a short spec covering: Architecture Tier, Lexicons & Shared-Schema Interop, OAuth Scopes, Privacy Model, AI Strategy (if any), and Deployment/Backup Plan.
+
 ---
 
-## 2. Non-Negotiable ATProto Guardrails
+## 2. Mode 2 — Auditing an Existing ATProto App (Two-Phase Workflow)
 
-Enforce these 10 invariants on every ATProto app unless the user explicitly overrides them with eyes open:
+When asked to review, audit, or improve an **existing** ATProto application:
+
+### Phase 1: Read-Only Inspection (No Code Edits)
+Inspect the codebase across these 8 concrete surfaces (skipping server surfaces if it is a Tier 1 Static SPA):
+1. **OAuth & Identity:** `client-metadata.json`, auth routes, DB schema (keys on `did` vs `handle`?), `did:web` + `did:plc` resolution, `transition:generic` vs granular Permission Sets, session cookie flags, CSRF & `session_epoch`.
+2. **Lexicons & Interop:** `lexicons/` JSON files, CI validation, breaking-change risk, shared community Lexicons (`site.standard.*`, `community.lexicon.*`, `at.margin.*`), `/.well-known/did.json`, and `/xrpc/*` coverage.
+3. **Firehose & Sync:** Jetstream/`Tap` client, persistent `time_us` cursor, per-DID serialization, historical backfill jobs, `#identity` & `#account` event handling (flag deprecated `#tombstone`/`#migrate`!).
+4. **Non-Public Data & Spaces:** Any private/draft/group feature — verify zero fallback to public collections, SQL-level FTS/search ACL filters, `Cache-Control: private, no-store`, and accurate "access control, not E2EE" messaging.
+5. **Security & Moderation:** Client + SSR XSS sanitization, SVG upload blocking + magic-byte checks, SSRF IP blocklists (including redirects), IP+DID rate limits, mutual `app.bsky.graph.block`, `subscribeLabels` stream, bulk mod tools, and legal/governance pages.
+6. **AI Safety & Workflows:** Check for leaked browser API keys, missing per-DID caps/abuse isolation on embedded AI, prompt-injection exposure in AI moderation triage, and opportunities to expose `SKILL.md` / `/llms.txt` / Review Inbox instead of costly central MCP hosting.
+7. **UX, Local Dev & Accessibility:** Offline sync queue & `swapRecord` conflict handling, isolated `127.0.0.1` Dev PDS test suite, WCAG 2.2 AA contrast/keyboard/alt-text, and jargon-free onboarding.
+8. **DevOps, Backups & Releases:** Atomic SQLite (`VACUUM INTO`/Litestream) or Postgres backup & restore scripts, `/health` & `/metrics`, webhook alerts, Break-Glass Read-Only Lockdown, non-root container + `SIGTERM` WAL checkpoint, and SemVer CI/release gates.
+
+### Phase 2: Report First, Implement in Vertical Slices
+Output a structured **Gap Analysis Report** grouping findings into:
+- **Critical (Fix Before Public Launch):** Security vulnerabilities, private-data leaks, exposed API keys, broken auth/DID keying, or unbacked-up irreplaceable data.
+- **Recommended (High-Leverage Hardening):** Granular OAuth Permission Sets, per-DID firehose queues, `#identity`/`#account` handling, Labeler streams, bulk moderation, `did.json`, atomic backups, WCAG 2.2 AA fixes.
+- **Future / Optional Enhancements:** Shared community Lexicon dual-publishing, Microcosm caching, cross-subdomain SSO, AI agent skills, or Witness Proxy receipts.
+
+Ask the user which findings to tackle first, then implement in small, verifiable vertical slices.
+
+---
+
+## 3. Non-Negotiable ATProto Guardrails
+
+Enforce these 10 invariants unless the user explicitly overrides them with eyes open:
 
 1. **Write to PDS; Read from AppView:** User records live on the user's PDS as source of truth; the AppView DB is a derived, rebuildable index (except local admin/session/private-fallback tables, which require off-site backups).
 2. **Prompt for handles, store DIDs, resolve both `did:plc` and `did:web`:** Never key databases or permissions on mutable handles; verify handle↔DID bidirectionally.
 3. **OAuth 2.1 only (never App Passwords in web apps):** Use PKCE + PAR + DPoP + CIMD (`client-metadata.json`) and **granular Permission Sets** instead of `transition:generic`. Use `127.0.0.1` (RFC 8252) for local dev.
-4. **Lexicons are immutable public contracts:** Never add required fields, rename/remove fields, or narrow types inside an existing NSID. Validate schemas in CI and consider dual-publishing to shared community Lexicons (`site.standard.*`, `community.lexicon.bookmarks.*`, `community.lexicon.calendar.*`, `at.margin.*`).
-5. **Reliable firehose ingestion:** Persist `time_us` cursors with overlap, serialize writes **per DID** (`PerDidEventQueue`), support historical backfill (`listReposByCollection` + `listRecords` or Bluesky `Tap`), and handle `#identity` + `#account` events (not deprecated `#tombstone`/`#migrate`).
+4. **Lexicons are immutable public contracts:** Never add required fields, rename/remove fields, or narrow types inside an existing NSID. Validate schemas in CI and evaluate dual-publishing to shared community Lexicons.
+5. **Reliable firehose ingestion:** Persist `time_us` cursors with overlap, serialize writes **per DID** (`PerDidEventQueue`), support historical backfill (`listReposByCollection` + `listRecords` or Bluesky `Tap`), and handle `#identity` + `#account` events (never deprecated `#tombstone`/`#migrate`).
 6. **Spaces ≠ E2EE & Zero Private Leaks:** Atproto Spaces (`personalspace`, `memberspace`, `managedspace` — Public Beta) provide *access control*, **not end-to-end encryption**. Never silently fall back private writes to public collections. Enforce SQL-level ACL filters on FTS/search, backlinks, feeds, and `Cache-Control: private, no-store` on private responses.
-7. **Zero-host-cost AI agent support first:** Prefer portable Agent Skills (`SKILL.md`), local `stdio` MCP, and `/llms.txt` over running an expensive central hosted MCP server. Stage agent writes through deterministic risk gates + a Review Inbox with transparent authorship/AI disclosure.
+7. **Zero-host-cost AI agent support & disciplined AI dev:** Prefer portable Agent Skills (`SKILL.md`), local `stdio` MCP, and `/llms.txt` over running an expensive central hosted MCP server. Stage agent writes through deterministic risk gates + a Review Inbox with transparent authorship/AI disclosure. In the codebase itself, maintain `AGENTS.md` + repo-local `lexicon-change` / `verify-pr` skills and disclose AI-assisted PRs.
 8. **Never ship LLM API keys in browser code:** Embed AI via a **Thin App/Institutional AI Gateway** (+ optional Stateless Witness Proxy for signed process receipts), **OpenRouter OAuth PKCE BYOK** (short-lived credit-capped keys), or **local WebGPU/Ollama**. Treat experimental browser capability routers (e.g., Port Authority) as optional widget adapters only.
-9. **Defense-in-depth security & low-burnout moderation:** Dual-layer XSS sanitization (client DOMPurify + SSR allowlist), block inline user SVGs + verify binary magic bytes, SSRF IP blocklists (including redirects), sliding-window rate limits + new-account trust tiers, respect `app.bsky.graph.block` mutual blocks, stream `com.atproto.label.subscribeLabels`, and ship atomic bulk moderation + 1-click panic locks (never auto-ban via AI without human review).
+9. **Defense-in-depth security & low-burnout moderation:** Dual-layer XSS sanitization (client DOMPurify + SSR allowlist), block inline user SVGs + verify binary magic bytes, SSRF IP blocklists (including redirects), sliding-window rate limits + new-account trust tiers, respect `app.bsky.graph.block` mutual blocks, stream `com.atproto.label.subscribeLabels`, and ship atomic bulk moderation + 1-click panic locks. Defend AI moderation triage against prompt injection and **never auto-ban humans without review**.
 10. **Local-first, accessible, portable ops:** Offline IndexedDB sync queues with `swapRecord` conflict handling, isolated local Dev PDS tests, WCAG 2.2 AA contrast/keyboard/alt-text, plain-language onboarding, atomic SQLite (`VACUUM INTO` / Litestream → R2) backups, `/health` monitoring, Break-Glass Read-Only Lockdown, and 4-gate SemVer releases.
 
 ---
 
-## 3. Chapter Lookup Map (Load Only What You Need)
+## 4. Chapter Lookup Map (Load Only What You Need)
 
-If working inside the full `atproto-app-guide` repository, read the exact chapter under `../../guide/` (otherwise consult [`references/quick-checklists.md`](references/quick-checklists.md) or the upstream repository `https://github.com/diglearning/atproto-app-guide`):
+If working inside the full `atproto-app-guide` repository, read the exact chapter under `../../guide/` (otherwise consult [`references/quick-checklists.md`](references/quick-checklists.md) or `https://github.com/diglearning/atproto-app-guide`):
 
 | Task Domain | Chapter File |
 | :--- | :--- |
@@ -56,8 +87,8 @@ If working inside the full `atproto-app-guide` repository, read the exact chapte
 | Drafting/evolving Lexicons, DNS `_lexicon` authority, dual-publishing shared schemas | `guide/03-lexicons-and-interoperability.md` |
 | Jetstream vs. `Tap`, cursors, per-DID queues, backfill, `#identity`/`#account`, `/xrpc/*` & `did.json` | `guide/04-appviews-firehose-and-xrpc.md` |
 | Atproto Spaces (`personalspace`/`memberspace`/`managedspace`), private fallbacks & non-leak walls | `guide/05-non-public-data-and-spaces.md` |
-| Supporting external AI agents (Skills, local MCP, `llms.txt`, Review Inbox, provenance) | `guide/06-ai-part-1-supporting-and-moderating-agents.md` |
+| AI-assisted ATProto dev (`AGENTS.md`/skills), external agents (Skills, local MCP, `llms.txt`, Review Inbox, provenance) | `guide/06-ai-part-1-supporting-and-moderating-agents.md` |
 | Embedding AI inside an app (AI Gateway, Witness Proxy, OpenRouter OAuth PKCE, local models) | `guide/07-ai-part-2-integrating-ai-into-your-app.md` |
-| XSS, SVG/media uploads, SSRF, rate limits, mutual blocks, Labelers, IFTAS & bulk moderation | `guide/08-security-anti-abuse-and-moderation.md` |
+| XSS, SVG/media uploads, SSRF, rate limits, mutual blocks, Labelers, IFTAS, bulk & AI triage moderation | `guide/08-security-anti-abuse-and-moderation.md` |
 | Offline PWA sync queues, local Dev PDS testing, WCAG 2.2 AA, plain-language UX | `guide/09-local-first-ux-and-accessibility.md` |
 | Cloudflare/VPS/Docker hosting, SQLite/Litestream backups, `/health`, alerts, lockdown, releases | `guide/10-hosting-devops-backups-and-releases.md` |

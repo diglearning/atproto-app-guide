@@ -1,6 +1,6 @@
 # Chapter 1: Architecture Tiers & Cost Trade-Offs
 
-> **Version:** `0.1.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 The most common mistake when starting an AT Protocol (ATProto) web application is over-building on day one—spinning up a custom Relay, Postgres cluster, and firehose fleet when a static site or a \$5 single-node AppView would serve thousands of users cleanly.
 
@@ -102,6 +102,7 @@ Before writing code, answer these five questions:
 3. **Do I need FTS5 search, binary upload validation, exports, AI gateways, or rich moderation tools?** Go directly to Tier 3 (Custom AppView with SQLite/Postgres).
 4. **Will I launch multiple companion apps under one brand or institution?** Reserve the root domain for a landing hub and design Tier 4 subdomain-per-app routing from the start.
 5. **Can a self-hoster run my app cleanly?** Keep infrastructure portable (standard Docker + env config) so others aren't locked to one cloud provider.
+6. **Auditing an existing app?** Re-check whether you are paying for infrastructure you no longer need (for example, replacing a slow custom identity/backlink cache with Microcosm `Slingshot`/`Constellation`, or consolidating multiple low-traffic companion apps onto a single multi-subdomain server).
 
 ---
 

@@ -1,16 +1,48 @@
-# Chapter 6: AI Integration Part 1 — Supporting & Moderating External AI Agents
+# Chapter 6: AI Integration Part 1 — AI-Assisted Development & Supporting External Agents
 
-> **Version:** `0.1.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
-Users increasingly bring their own AI assistants (coding agents, desktop assistants, browser copilots, and chat apps with skill support) to read, organize, summarize, and draft content inside their ATProto apps.
-
-The central design challenge is: **How do you make your ATProto app effortless for thousands of users' AI agents to work with—without paying a massive hosting bill or letting runaway bots trash your community?**
+AI touches modern AT Protocol apps in **four distinct places**:
+1. **Building & Auditing the App (this chapter):** Using AI coding agents safely to design Lexicons, write code, and audit existing ATProto codebases.
+2. **Supporting & Moderating External User Agents (this chapter):** Letting thousands of users bring their own AI assistants to read and contribute to your app without bankrupting your hosting budget.
+3. **Embedding AI Inside Your App ([Chapter 7](07-ai-part-2-integrating-ai-into-your-app.md)):** Offering built-in summarization, tutoring, alt-text, or drafting via gateways, BYOK OAuth, or local models.
+4. **AI-Assisted Moderation Triage ([Chapter 8](08-security-anti-abuse-and-moderation.md)):** Helping small teams triage spam and abuse queues without ever auto-banning humans.
 
 ---
 
-## 6.1 The Cost Trap of a Central Hosted MCP Server
+## 6.1 Using AI Agents to Build & Audit ATProto Apps
 
-If 10,000 users want their AI assistants to interact with your app, your first instinct might be to run a single multi-tenant remote MCP (Model Context Protocol) server at `mcp.example.org`. Before doing that, weigh the hidden operational costs:
+AI coding agents can dramatically accelerate ATProto development—**or** silently introduce stale, insecure, or backward-incompatible patterns if left without guardrails (because model training data is full of legacy Bluesky/ATProto snippets).
+
+### Configure Your Repository for AI Contributors
+Before asking an AI agent to write production code in an ATProto repo, add three lightweight files:
+- **Root `AGENTS.md` (+ `CLAUDE.md` containing `@AGENTS.md`):** Keep it concise—1–2 sentences on architecture, exact `build`/`test`/`lint`/`lexicon:validate` commands, and hard constraints (*"Never hand-edit generated Lexicon types"*, *"Never commit PDS credentials or real tokens"*, *"Never break published Lexicons"*).
+- **Repo-Specific Skills (`.agents/skills/`):** Pair this guide's bundled `atproto-web-app-guide` skill with 1–2 project-local skills:
+  - `lexicon-change`: Enforces drafting schemas first, checking backward compatibility, running `lexicon:validate`, and regenerating types.
+  - `verify-pr`: Runs lint, typecheck, tests, and accessibility checks before opening a PR.
+- **Transparent AI PR Disclosure (`CONTRIBUTING.md` & PR Template):** Follow the three-rule open-source norm: (1) *Disclose* which AI tools assisted, (2) *Hold AI code to the exact same standards* as human code, and (3) *Own every line*—verify every NSID, OAuth parameter, and migration manually.
+
+### Common ATProto Hallucinations to Catch in AI-Generated Code
+
+| Stale / Risky Pattern AI Agents Often Generate | What to Require Instead |
+| :--- | :--- |
+| Prompting for Bluesky App Passwords (`createSession`) in a web UI | ATProto OAuth 2.1 (`PKCE` + `PAR` + `DPoP` + `client-metadata.json`) |
+| Requesting `scope: "atproto transition:generic"` | Granular Permission Sets (`repo:<nsid>`, `blob:<mime>`, `include:<set>`) |
+| Handling `#tombstone` or `#migrate` firehose events | Handle modern `#identity` and `#account` events (`deleted`, `deactivated`, `suspended`, `takendown`) |
+| Hardcoding `https://plc.directory/{did}` for every DID | Resolve **both** `did:plc` and `did:web` (with SSRF IP checks) |
+| Keying database foreign keys or ACLs on `handle` | Always key on immutable `did`; verify `handle ↔ DID` bidirectionally |
+| Calling Atproto Spaces "end-to-end encrypted" | Document Spaces honestly as server-enforced **access control**, not E2EE |
+
+### Auditing an Existing ATProto Codebase with This Guide's Skill
+If you already built an ATProto app, install this handbook's skill (`npx skills add diglearning/atproto-app-guide`) and run a **two-phase audit**:
+1. **Phase 1 (Read-Only):** Instruct the agent to inspect your repo *without editing code* and output a gap analysis categorized into **Critical** (security/privacy/keying/backup gaps), **Recommended** (Permission Sets, per-DID firehose queues, Labelers, bulk mod, `did.json`), and **Future** (shared Lexicon interop, SSO, Agent Skills).
+2. **Phase 2 (Vertical Slices):** Review the report yourself, approve priorities, and let the agent fix one slice at a time with automated tests.
+
+---
+
+## 6.2 The Cost Trap of a Central Hosted MCP Server
+
+Now consider your **end users**. If 10,000 users want their personal AI assistants (coding agents, desktop assistants, or skill-enabled chat apps) to interact with your app, running a single multi-tenant remote MCP (Model Context Protocol) server at `mcp.example.org` shifts all concurrency, OAuth token custody, and abuse filtering onto your bill:
 
 | Integration Pattern | Who Pays Compute? | Auth & Trust Model | Works With Chat Apps & CLI Agents? | Best For |
 | :--- | :--- | :--- | :--- | :--- |
@@ -24,7 +56,7 @@ If 10,000 users want their AI assistants to interact with your app, your first i
 
 ---
 
-## 6.2 Making Your App Agent-Friendly by Design
+## 6.3 Making Your App Agent-Friendly by Design
 
 Four low-cost practices make both human workflows and AI agent workflows dramatically more reliable:
 
@@ -41,7 +73,7 @@ Four low-cost practices make both human workflows and AI agent workflows dramati
 
 ---
 
-## 6.3 Moderating Agent Writes: The "Stream → Review Inbox → Garden" Pattern
+## 6.4 Moderating Agent Writes: The "Stream → Review Inbox → Publish" Pattern
 
 Giving an external AI agent direct unreviewed write access to a published workspace—or letting third-party bots flood a community AppView—invites hallucinations, broken links, and spam.
 
@@ -65,7 +97,7 @@ Never rely solely on prompt instructions ("please don't spam") to restrain agent
 
 ---
 
-## 6.4 Transparent Authorship, Editing & AI Provenance
+## 6.5 Transparent Authorship, Editing & AI Provenance
 
 In educational, research, journalistic, and community apps, readers often need to know **who wrote what, whether AI assisted, and whether a human reviewed it**. In portfolio contexts, a creator may specifically want to prove *human-authored* process evidence.
 

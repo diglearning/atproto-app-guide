@@ -1,6 +1,6 @@
 # Chapter 3: Lexicon Design, Versioning & Cross-App Interoperability
 
-> **Version:** `0.1.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 In ATProto, **Lexicons** are public, machine-readable JSON schemas (identified by reverse-domain NSIDs like `org.example.wiki.page`) that define your record types, XRPC queries, and procedures. Unlike an internal SQL table you can alter at midnight, records written to users' PDSes live forever across thousands of independent servers.
 
@@ -86,6 +86,7 @@ You do **not** have to give up rich app-specific features to be interoperable:
 - **Sidecar Enrichment:** Write the minimal shared record (e.g., `community.lexicon.bookmarks.bookmark`) using the same `rkey` (or linking via `subject` URI) alongside your app's richer custom record (`org.example.app.annotation`). Other apps read the bookmark; your app renders the full metadata.
 - **Opt-In Dual-Publishing:** Let users toggle *"Also publish public documents to `site.standard.document`"* so their public writing automatically federates to publishing aggregators without forcing drafts or specialized records into generic schemas.
 - **Ingest Without Lock-In:** Support importing or displaying records from sibling community collections read-only (with attribution) before asking users to migrate data.
+- **Auditing an existing app for interop?** Even if your app already uses custom Lexicons, you do *not* need a breaking schema rewrite to interoperate: keep your primary records untouched, add opt-in dual-publishing to a shared schema (such as `site.standard.document` or `community.lexicon.bookmarks.bookmark`), and start recognizing incoming links/records from sibling apps.
 
 ---
 

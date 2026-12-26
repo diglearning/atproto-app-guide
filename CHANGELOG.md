@@ -7,6 +7,16 @@ This project uses [Semantic Versioning](https://semver.org/) for handbook editio
 - **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
 - **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
 
+## [0.2.0] - 2026-12-26
+
+### Added
+- **Two Ways to Use This Guide** in `README.md`, the compiled HTML/PDF handbook, and `SKILL.md`:
+  - **Track A (Building a New App):** Greenfield architecture, OAuth, Lexicon, and launch sequence.
+  - **Track B (Auditing an Existing ATProto App):** Two-phase, read-only gap analysis workflow (Critical / Recommended / Future severity tiers) with copy-pasteable AI agent prompts and a standalone codebase audit rubric.
+- **AI-Assisted ATProto Development guidance** woven into Chapter 6 (`AGENTS.md`/`CLAUDE.md`, repo-local `lexicon-change` and `verify-pr` skills, preventing deprecated ATProto hallucinations like `transition:generic` and `#tombstone`, and PR disclosure policy) alongside a 4-way AI capability map spanning development, moderation, external agents, and embedded AI.
+- **AI-Assisted Moderation Triage guardrails** expanded in Chapter 8 (defending classifiers against prompt injection inside untrusted posts, structured JSON triage output, per-day cost caps, and mandatory human approval before bans/takedowns).
+- **How to Use This Guide** intro page embedded directly into the compiled HTML and PDF editions.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added
