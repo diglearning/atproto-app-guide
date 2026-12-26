@@ -1,0 +1,26 @@
+# Changelog
+
+All notable changes to the **AT Protocol Web Application Guide** and its bundled AI Agent Skill are documented in this file.
+
+This project uses [Semantic Versioning](https://semver.org/) for handbook editions:
+- **MAJOR** (`X.0.0`): Structural reorganization or major AT Protocol specification shifts (e.g., breaking OAuth or Spaces changes).
+- **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
+- **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
+
+## [0.1.0] - 2026-12-26
+
+### Added
+- Initial 10-chapter handbook covering the complete AT Protocol web application lifecycle (ATProto Ecosystem Snapshot: Late 2026):
+  1. Architecture Tiers & Cost Trade-Offs (Static SPA + Microcosm, BaaS/HappyProto, Custom AppView, Multi-App Suites)
+  2. Identity, OAuth 2.1, Sessions & Cross-Subdomain SSO
+  3. Lexicon Design, Versioning & Cross-App Interoperability
+  4. AppViews, Firehose Ingestion, Backfill & Standard XRPC Endpoints
+  5. Non-Public Data, Atproto Spaces & Server-Hosted Private Boundaries
+  6. AI Integration Part 1: Supporting & Moderating External AI Agents
+  7. AI Integration Part 2: Embedding AI Inside Your ATProto App (Gateways, BYOK, Local Models)
+  8. Security, Anti-Abuse, Low-Burnout Moderation & Governance
+  9. Local-First UX, Offline Sync, Dev PDS Testing & Accessibility
+  10. Hosting, DevOps, Observability, Backups & Release Engineering
+- Progressive-disclosure AI Agent Skill at `skills/atproto-web-app-guide/SKILL.md` with compact quick-reference checklists.
+- Zero-dependency validation script (`scripts/validate.mjs`) and HTML/PDF book compiler (`scripts/build-book.mjs`).
+- GitHub Actions CI (`ci.yml`) and automated PDF/HTML release workflow (`release.yml`).

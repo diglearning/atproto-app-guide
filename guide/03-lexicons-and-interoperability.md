@@ -1,0 +1,101 @@
+# Chapter 3: Lexicon Design, Versioning & Cross-App Interoperability
+
+> **Version:** `0.1.0` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+
+In ATProto, **Lexicons** are public, machine-readable JSON schemas (identified by reverse-domain NSIDs like `org.example.wiki.page`) that define your record types, XRPC queries, and procedures. Unlike an internal SQL table you can alter at midnight, records written to users' PDSes live forever across thousands of independent servers.
+
+Treat every published Lexicon as a **public API contract**.
+
+---
+
+## 3.1 NSID Naming & Repository Layout
+
+- **Reverse-Domain Authority:** Use a domain you actually control (e.g., `org.example.notes.entry`). Never squat under `app.bsky.*` or `com.atproto.*`.
+- **Group by Domain / Capability:** Keep related schemas under one namespace prefix (e.g., `org.example.app.document`, `org.example.app.collection`, `org.example.app.getDocument`).
+- **Store Lexicons in Git:** Place canonical Lexicon JSON files in a top-level `lexicons/` directory matching their NSID path:
+  ```text
+  lexicons/
+  └── org/
+      └── example/
+          └── app/
+              ├── document.json
+              ├── collection.json
+              └── getDocument.json
+  ```
+- **Validate in CI:** Run automated schema validation (`@atproto/lexicon` or `goat lex lint`) on every pull request so malformed schemas never merge.
+
+---
+
+## 3.2 Backward Compatibility Rules (Non-Negotiable)
+
+Once real users store records matching a Lexicon on their PDS, breaking changes corrupt historical data and fracture third-party clients.
+
+| Change Type | Safe in Same NSID? | Rule |
+| :--- | :---: | :--- |
+| Add a new **optional** field | Yes | Old records remain valid; readers supply sensible defaults |
+| Relax a constraint (e.g., raise `maxLength`) | Yes | Existing records remain valid |
+| Add a new value to an **open** `knownValues` enum | Yes | Readers must tolerate unknown string values |
+| Add a new **required** field | **No** | Breaks validation of all existing records |
+| Rename or remove an existing field | **No** | Breaks existing readers/writers; deprecate instead |
+| Narrow a field's type (e.g., `string` → `integer`) | **No** | Create a new field name or publish a new NSID (`...V2`) |
+| Change a record's `key` type (`tid` → `any`) | **No** | Breaks URI assumptions across indexes |
+
+> [!WARNING]
+> **Never edit generated TypeScript/Go Lexicon types by hand.** Always edit the source JSON under `lexicons/` and regenerate types via your build script.
+
+---
+
+## 3.3 Record Design Best Practices
+
+1. **Choose the right Record Key (`rkey`):**
+   - `tid` (Timestamp Identifier): Best default for posts, notes, annotations, bookmarks—naturally time-ordered and collision-free.
+   - `literal:self`: Best for per-account singleton settings or profiles.
+   - `any` (validated slug): Useful for human-readable wikis or named collections, but enforce strict length/character validation in your app.
+2. **Use `strongRef` (`{ uri, cid }`) for verifiable citations:** When referencing another record where immutability matters (annotations, reviews, moderation reports), store both its `at://` URI and content hash (`cid`).
+3. **Always include `createdAt` (ISO-8601 UTC datetime):** Even if your `rkey` is a `tid`, an explicit `createdAt` field makes sorting, imports, and human inspection reliable.
+4. **Use ATProto Blobs for binary media:** Never base64-encode images or audio inside JSON records. Upload via `com.atproto.repo.uploadBlob`, store the resulting `blob` reference (with `accept` MIME allowlist and `maxSize`), and require accessible `alt` text on image fields.
+5. **Avoid unbounded arrays inside a single record:** A record holding 10,000 comments or tags will hit PDS record size limits and cause write conflicts. Model one-to-many links as separate records pointing to the parent `uri` (like `app.bsky.feed.like` points to a post).
+
+---
+
+## 3.4 Publishing Lexicon Authority via DNS
+
+Make your Lexicons discoverable across the ATProto network:
+1. Publish your Lexicon JSON schemas as `com.atproto.lexicon.schema` records in an official DID repository controlled by your project.
+2. Add a DNS TXT record at `_lexicon.<namespace>.<domain>` (for example, `_lexicon.app.example.org`) containing `did=did:plc:...`.
+3. Tools like `goat lex publish` automate publishing and verification. Once DNS authority is wired, any developer, validator, or explorer can resolve your schemas directly from the network.
+
+---
+
+## 3.5 Cross-App Interoperability: Shared Community Lexicons
+
+One of ATProto's biggest superpowers is that **a user's data can appear seamlessly in multiple apps**. Before inventing a brand-new record type from scratch, check whether an active community Lexicon already exists:
+
+| Domain | Shared / Ecosystem Lexicons (Late 2026) | Interoperability Pattern |
+| :--- | :--- | :--- |
+| **Longform Publishing & Docs** | `site.standard.document`, `site.standard.publication` | Dual-publish public articles/pages so readers across Standard-compatible apps discover them |
+| **Bookmarks & Reading Lists** | `community.lexicon.bookmarks.bookmark` | Write standard bookmark records + optional app-specific sidecar annotation record for rich fields |
+| **Events & Calendars** | `community.lexicon.calendar.event`, `.rsvp`, `community.lexicon.location.*` | Emit/ingest standard events so community calendars and RSVP apps interoperate automatically |
+| **Web Annotations & Highlights** | `at.margin.*` (W3C Web Annotation selectors) | Reuse W3C `TextQuoteSelector` semantics for interoperable highlights and marginalia |
+| **Books & Reading Logs** | `buzz.bookhive.*` | Import/map reading shelves without forcing users to re-enter libraries |
+| **Social Graph & Blocks** | `app.bsky.graph.follow`, `app.bsky.graph.block` | Respect existing follows and mutual blocks (see [Chapter 8](08-security-anti-abuse-and-moderation.md)) |
+
+### The Dual-Publish + Sidecar Pattern
+
+You do **not** have to give up rich app-specific features to be interoperable:
+- **Sidecar Enrichment:** Write the minimal shared record (e.g., `community.lexicon.bookmarks.bookmark`) using the same `rkey` (or linking via `subject` URI) alongside your app's richer custom record (`org.example.app.annotation`). Other apps read the bookmark; your app renders the full metadata.
+- **Opt-In Dual-Publishing:** Let users toggle *"Also publish public documents to `site.standard.document`"* so their public writing automatically federates to publishing aggregators without forcing drafts or specialized records into generic schemas.
+- **Ingest Without Lock-In:** Support importing or displaying records from sibling community collections read-only (with attribution) before asking users to migrate data.
+
+---
+
+## 3.6 Portable Non-ATProto Exports
+
+True user freedom means users can also leave the ecosystem cleanly. Pair ATProto PDS storage with standard file exports:
+- **Markdown + YAML Frontmatter (`.zip`)** for notes, wikis, and documents (preserving wikilinks and images).
+- **RSS / Atom feeds** for public streams and collections.
+- **JSON-LD / Schema.org** on public HTML pages for search engines and archival crawlers.
+
+---
+
+**Next:** [Chapter 4: AppViews, Firehose Ingestion, Backfill & Standard XRPC](04-appviews-firehose-and-xrpc.md)

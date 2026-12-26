@@ -1,0 +1,31 @@
+name: Validate Guide & Build Preview
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run metadata, frontmatter, and link validation
+        run: npm run validate
+
+      - name: Build standalone HTML handbook
+        run: npm run build:html
+
+      - name: Upload HTML preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: handbook-html-preview
+          path: dist/atproto-web-app-guide.html
+          retention-days: 7

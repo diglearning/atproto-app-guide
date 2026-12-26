@@ -1,0 +1,63 @@
+---
+name: atproto-web-app-guide
+description: Best-practices architecture, security, Lexicon, AI integration, moderation, and DevOps guide for designing, building, reviewing, or deploying any open-source AT Protocol (ATProto) web application—from static client-only SPAs to full custom AppViews and multi-app suites.
+version: "0.1.0"
+updated: "2026-12-26"
+spec_snapshot: "Late 2026"
+---
+
+# AT Protocol Web Application Guide (Agent Skill)
+
+Use this skill when designing, implementing, reviewing, or troubleshooting an AT Protocol web application. Apply **progressive disclosure**: use the decision tree and guardrails below first, read [`references/quick-checklists.md`](references/quick-checklists.md) for concrete review criteria, and open only the specific handbook chapter(s) relevant to your task.
+
+---
+
+## 1. Architecture Decision Tree
+
+Pick the **lowest-complexity tier** that fits the user's requirements:
+
+1. **Need no server-side full-text search, no SSR SEO, and no server-side secrets?**
+   - → **Tier 1: Static / Client-Only SPA (\$0/mo)** on GitHub/Cloudflare Pages.
+   - Use `@atproto/oauth-client-browser` (Public Client) + direct PDS writes + **Microcosm** (`Slingshot` edge cache, `Constellation` cross-network backlinks). Add a tiny Client Assertion Backend (CAB/TMB) only if long browser sessions are needed.
+2. **Need multi-user filtered XRPC queries, no custom SSR/FTS5/media pipelines, and fastest MVP?**
+   - → **Tier 2: Lexicon-Driven BaaS** (HappyView / HappyProto). Watch Wasm runtime memory (~64 MiB) & CPU budgets.
+3. **Need custom FTS5/Postgres search, SSR HTML/JSON-LD SEO, binary media validation, custom moderation, AI gateway, or private space fallback?**
+   - → **Tier 3: Custom AppView + PWA (\$5–\$15/mo)** (SQLite WAL + FTS5 + Litestream → R2, or Postgres/D1, with Jetstream or Bluesky `Tap` ingestion).
+4. **Building multiple connected apps under one domain/organization?**
+   - → **Tier 4: Multi-App Suite** — use **subdomain-per-app** (`app1.example.org`, `app2.example.org`, never subpaths), share one server early, and share signed `HttpOnly` sessions via optional `COOKIE_DOMAIN=.example.org`.
+
+---
+
+## 2. Non-Negotiable ATProto Guardrails
+
+Enforce these 10 invariants on every ATProto app unless the user explicitly overrides them with eyes open:
+
+1. **Write to PDS; Read from AppView:** User records live on the user's PDS as source of truth; the AppView DB is a derived, rebuildable index (except local admin/session/private-fallback tables, which require off-site backups).
+2. **Prompt for handles, store DIDs, resolve both `did:plc` and `did:web`:** Never key databases or permissions on mutable handles; verify handle↔DID bidirectionally.
+3. **OAuth 2.1 only (never App Passwords in web apps):** Use PKCE + PAR + DPoP + CIMD (`client-metadata.json`) and **granular Permission Sets** instead of `transition:generic`. Use `127.0.0.1` (RFC 8252) for local dev.
+4. **Lexicons are immutable public contracts:** Never add required fields, rename/remove fields, or narrow types inside an existing NSID. Validate schemas in CI and consider dual-publishing to shared community Lexicons (`site.standard.*`, `community.lexicon.bookmarks.*`, `community.lexicon.calendar.*`, `at.margin.*`).
+5. **Reliable firehose ingestion:** Persist `time_us` cursors with overlap, serialize writes **per DID** (`PerDidEventQueue`), support historical backfill (`listReposByCollection` + `listRecords` or Bluesky `Tap`), and handle `#identity` + `#account` events (not deprecated `#tombstone`/`#migrate`).
+6. **Spaces ≠ E2EE & Zero Private Leaks:** Atproto Spaces (`personalspace`, `memberspace`, `managedspace` — Public Beta) provide *access control*, **not end-to-end encryption**. Never silently fall back private writes to public collections. Enforce SQL-level ACL filters on FTS/search, backlinks, feeds, and `Cache-Control: private, no-store` on private responses.
+7. **Zero-host-cost AI agent support first:** Prefer portable Agent Skills (`SKILL.md`), local `stdio` MCP, and `/llms.txt` over running an expensive central hosted MCP server. Stage agent writes through deterministic risk gates + a Review Inbox with transparent authorship/AI disclosure.
+8. **Never ship LLM API keys in browser code:** Embed AI via a **Thin App/Institutional AI Gateway** (+ optional Stateless Witness Proxy for signed process receipts), **OpenRouter OAuth PKCE BYOK** (short-lived credit-capped keys), or **local WebGPU/Ollama**. Treat experimental browser capability routers (e.g., Port Authority) as optional widget adapters only.
+9. **Defense-in-depth security & low-burnout moderation:** Dual-layer XSS sanitization (client DOMPurify + SSR allowlist), block inline user SVGs + verify binary magic bytes, SSRF IP blocklists (including redirects), sliding-window rate limits + new-account trust tiers, respect `app.bsky.graph.block` mutual blocks, stream `com.atproto.label.subscribeLabels`, and ship atomic bulk moderation + 1-click panic locks (never auto-ban via AI without human review).
+10. **Local-first, accessible, portable ops:** Offline IndexedDB sync queues with `swapRecord` conflict handling, isolated local Dev PDS tests, WCAG 2.2 AA contrast/keyboard/alt-text, plain-language onboarding, atomic SQLite (`VACUUM INTO` / Litestream → R2) backups, `/health` monitoring, Break-Glass Read-Only Lockdown, and 4-gate SemVer releases.
+
+---
+
+## 3. Chapter Lookup Map (Load Only What You Need)
+
+If working inside the full `atproto-app-guide` repository, read the exact chapter under `../../guide/` (otherwise consult [`references/quick-checklists.md`](references/quick-checklists.md) or the upstream repository `https://github.com/diglearning/atproto-app-guide`):
+
+| Task Domain | Chapter File |
+| :--- | :--- |
+| Choosing static vs. BaaS vs. custom AppView vs. multi-app suite & estimating cost | `guide/01-architecture-tiers-and-costs.md` |
+| DIDs, handles, OAuth 2.1 (Public/CAB/BFF), Permission Sets, `getServiceAuth`, SSO | `guide/02-identity-oauth-and-sessions.md` |
+| Drafting/evolving Lexicons, DNS `_lexicon` authority, dual-publishing shared schemas | `guide/03-lexicons-and-interoperability.md` |
+| Jetstream vs. `Tap`, cursors, per-DID queues, backfill, `#identity`/`#account`, `/xrpc/*` & `did.json` | `guide/04-appviews-firehose-and-xrpc.md` |
+| Atproto Spaces (`personalspace`/`memberspace`/`managedspace`), private fallbacks & non-leak walls | `guide/05-non-public-data-and-spaces.md` |
+| Supporting external AI agents (Skills, local MCP, `llms.txt`, Review Inbox, provenance) | `guide/06-ai-part-1-supporting-and-moderating-agents.md` |
+| Embedding AI inside an app (AI Gateway, Witness Proxy, OpenRouter OAuth PKCE, local models) | `guide/07-ai-part-2-integrating-ai-into-your-app.md` |
+| XSS, SVG/media uploads, SSRF, rate limits, mutual blocks, Labelers, IFTAS & bulk moderation | `guide/08-security-anti-abuse-and-moderation.md` |
+| Offline PWA sync queues, local Dev PDS testing, WCAG 2.2 AA, plain-language UX | `guide/09-local-first-ux-and-accessibility.md` |
+| Cloudflare/VPS/Docker hosting, SQLite/Litestream backups, `/health`, alerts, lockdown, releases | `guide/10-hosting-devops-backups-and-releases.md` |

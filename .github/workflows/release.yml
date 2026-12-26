@@ -1,0 +1,82 @@
+name: Build & Publish Handbook PDF Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag override (defaults to v<package.json version>)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate handbook metadata, links, and skill frontmatter
+        run: npm run validate
+
+      - name: Verify Chrome is available for PDF rendering
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            echo "Found google-chrome: $(google-chrome --version)"
+          elif command -v chromium >/dev/null 2>&1; then
+            echo "Found chromium: $(chromium --version)"
+          else
+            sudo apt-get update && sudo apt-get install -y chromium-browser
+          fi
+
+      - name: Build versioned HTML and PDF handbook
+        run: node scripts/build-book.mjs --versioned
+
+      - name: Determine release tag
+        id: meta
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.tag }}" ]; then
+            TAG="${{ inputs.tag }}"
+          elif [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v${PKG_VERSION}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify versioned output files exist
+        run: |
+          ls -lh dist/
+          test -s "dist/atproto-web-app-guide-v${{ steps.meta.outputs.version }}.pdf"
+          test -s "dist/atproto-web-app-guide-v${{ steps.meta.outputs.version }}.html"
+
+      - name: Publish GitHub Release with PDF and HTML attachments
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "AT Protocol Web Application Guide ${{ steps.meta.outputs.tag }}"
+          generate_release_notes: true
+          body: |
+            ## AT Protocol Web Application Guide (${{ steps.meta.outputs.tag }})
+
+            Download the complete, print-formatted **PDF** or single-file **HTML** handbook from the release assets below.
+
+            ### AI Agent Skill
+            This release includes the progressive-disclosure AI Agent Skill at `skills/atproto-web-app-guide/SKILL.md`.
+
+            See [`CHANGELOG.md`](CHANGELOG.md) for what changed in this edition.
+          files: |
+            dist/atproto-web-app-guide-v${{ steps.meta.outputs.version }}.pdf
+            dist/atproto-web-app-guide-v${{ steps.meta.outputs.version }}.html
