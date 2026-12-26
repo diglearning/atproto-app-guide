@@ -1,17 +1,27 @@
 {
   "name": "@diglearning/atproto-app-guide",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
-  "description": "Open-source best-practices handbook and AI agent skill for designing, building, securing, and operating AT Protocol web applications.",
-  "license": "MIT",
+  "description": "Public-domain best-practices handbook and AI agent skill for designing, building, auditing, securing, and operating AT Protocol web applications.",
+  "license": "CC0-1.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/diglearning/atproto-app-guide.git"
   },
   "guideMetadata": {
     "lastUpdated": "2026-12-26",
-    "specSnapshot": "Late 2026"
+    "specSnapshot": "Late 2026",
+    "editor": {
+      "name": "Doug Holton",
+      "blueskyHandle": "@edtechdev.bsky.social",
+      "blueskyUrl": "https://bsky.app/profile/edtechdev.bsky.social"
+    },
+    "aiDisclosure": {
+      "model": "Gemini (Google DeepMind)",
+      "harness": "Google Antigravity",
+      "summary": "This guide was generated with AI assistance using Gemini (Google DeepMind) via the Google Antigravity agent harness, under the editorial direction of Doug Holton (@edtechdev.bsky.social)."
+    }
   },
   "scripts": {
     "validate": "node scripts/validate.mjs",

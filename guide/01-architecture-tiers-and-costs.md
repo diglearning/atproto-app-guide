@@ -1,6 +1,6 @@
 # Chapter 1: Architecture Tiers & Cost Trade-Offs
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 The most common mistake when starting an AT Protocol (ATProto) web application is over-building on day one—spinning up a custom Relay, Postgres cluster, and firehose fleet when a static site or a \$5 single-node AppView would serve thousands of users cleanly.
 
@@ -107,3 +107,7 @@ Before writing code, answer these five questions:
 ---
 
 **Next:** [Chapter 2: Identity, OAuth 2.1, Sessions & Cross-Subdomain SSO](02-identity-oauth-and-sessions.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

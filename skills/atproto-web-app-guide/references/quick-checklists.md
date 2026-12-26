@@ -1,6 +1,6 @@
 # ATProto Web App Quick Checklists & Existing-App Audit Rubric
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026`
 
 Compact verification checklists and a severity-scored Existing-App Audit Rubric usable even when this skill is installed standalone without the full `guide/` chapters.
 
@@ -53,7 +53,7 @@ When auditing an existing ATProto repository, classify each gap into one of thre
 - [ ] All private API/HTML responses emit `Cache-Control: private, no-store` and private media verifies membership before streaming.
 
 ## E. AI Development, External Agents & Embedded AI Checklist
-- [ ] **AI-Assisted Development:** Repo ships concise `AGENTS.md` (+ `CLAUDE.md`), repo-local `lexicon-change` / `verify-pr` skills, CI Lexicon checks, and AI PR disclosure policy in `CONTRIBUTING.md`.
+- [ ] **AI-Assisted Development & Ethics:** Repo ships concise `AGENTS.md` (+ `CLAUDE.md`), repo-local `lexicon-change` / `verify-pr` skills, CI Lexicon checks, structured AI commit trailers (`AI-Model`, `AI-Role`, `AI-Agent`), visible doc/PR AI disclosures, and clear open-source/public-domain licensing.
 - [ ] **External Agents:** Portable `SKILL.md` + optional local `stdio` MCP + `/llms.txt` shipped before considering any hosted remote MCP server.
 - [ ] **Agent Safety:** Deterministic risk gates (schema/size/quota/no bulk destructive writes) + Review Inbox approval + transparent `authors`/`editedBy`/`reviewedBy`/`aiDisclosure` provenance.
 - [ ] **Embedded AI:** Zero raw LLM API keys in frontend JS or `VITE_*` env vars.

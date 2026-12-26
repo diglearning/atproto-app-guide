@@ -1,6 +1,6 @@
 # Chapter 8: Security, Anti-Abuse, Low-Burnout Moderation & Governance
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 In an open federated network like ATProto, **anyone on the internet can publish records matching your Lexicons** and trigger your firehose ingestor. And as the **2026 IFTAS Social Web Operations Report** underscores, the #1 reason open-source community admins burn out isn't server hardware—it's unstructured moderation load, spam waves, and missing safety defaults.
 
@@ -98,3 +98,7 @@ Before opening any public ATProto app beyond friends and testers, publish four s
 ---
 
 **Next:** [Chapter 9: Local-First UX, Offline Sync, Dev PDS Testing & Accessibility](09-local-first-ux-and-accessibility.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

@@ -1,6 +1,6 @@
 # Chapter 9: Local-First UX, Offline Sync, Dev PDS Testing & Accessibility
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Great ATProto architecture is invisible to end users. Everyday visitors do not care about DIDs, Lexicons, CAR files, or Jetstream cursors—they care that the app loads instantly, works on flaky Wi-Fi, doesn't lose their writing, works with a keyboard and screen reader, and makes signing in painless.
 
@@ -69,3 +69,7 @@ Accessible web apps are faster, clearer, and legally compliant for schools, univ
 ---
 
 **Next:** [Chapter 10: Hosting, DevOps, Observability, Backups & Release Engineering](10-hosting-devops-backups-and-releases.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

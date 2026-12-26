@@ -1,6 +1,6 @@
 # Chapter 5: Non-Public Data, Atproto Spaces & Server-Hosted Private Boundaries
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
 
 By default, every standard ATProto repository record is **completely public**—broadcast over relays and archivable by anyone on the internet. Many real-world apps (drafts, private bookmarks, classroom/course spaces, family calendars, personal task lists) genuinely need non-public data.
 
@@ -77,3 +77,7 @@ If you implement a server-hosted fallback today:
 ---
 
 **Next:** [Chapter 6: AI Integration Part 1 — Supporting & Moderating External AI Agents](06-ai-part-1-supporting-and-moderating-agents.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

@@ -1,6 +1,6 @@
 # AT Protocol Web Application Guide
 
-> **Guide Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Ecosystem Snapshot:** `Late 2026` · **License:** MIT
+> **Guide Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Ecosystem Snapshot:** `Late 2026` · **Editor:** [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · **License:** [CC0 1.0 Public Domain](LICENSE)
 
 A practical, vendor-neutral engineering handbook—and installable AI Agent Skill—for designing, building, auditing, securing, and operating open-source **AT Protocol (ATProto)** web applications.
 
@@ -124,8 +124,12 @@ AT Protocol evolves quickly—especially around OAuth Permission Sets, Atproto S
 
 ---
 
-## Contributing & License
+## Contributing & Public Domain Dedication
 
-Contributions, spec updates, errata, and real-world lessons learned are welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md) for guidelines (including our AI-assisted contribution disclosure policy).
+Contributions, spec updates, errata, and real-world lessons learned are welcome! See [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`AGENTS.md`](AGENTS.md) for guidelines (including our AI-assisted contribution and commit-trailer attribution policy).
 
-Licensed under the [MIT License](LICENSE).
+Dedicated to the Public Domain under [CC0 1.0 Universal (`CC0-1.0`)](LICENSE). You can copy, modify, redistribute, and build upon this guide and skill freely for any purpose without restriction.
+
+---
+
+> **Editor & AI Disclosure:** Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`). This guide was generated with AI assistance using **Gemini (Google DeepMind)** via the **Google Antigravity** agent harness. See Chapter 6 and [`CONTRIBUTING.md`](CONTRIBUTING.md) for our transparent AI attribution practices.

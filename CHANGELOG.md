@@ -7,6 +7,14 @@ This project uses [Semantic Versioning](https://semver.org/) for handbook editio
 - **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
 - **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
 
+## [0.2.2] - 2026-12-26
+
+### Changed
+- Dedicated the handbook, skill, and tooling to the **Public Domain** under **CC0 1.0 Universal (`CC0-1.0`)**.
+- Added **Doug Holton** (`@edtechdev.bsky.social`) as editor across `package.json`, `README.md`, chapters, and the compiled HTML/PDF cover & colophon.
+- Added explicit **AI generation disclosure footers** noting the AI model (`Gemini (Google DeepMind)`) and agent harness (`Google Antigravity`) across `README.md`, every chapter, and the compiled PDF/HTML editions.
+- Added **AI commit attribution trailers** (`AI-Model`, `AI-Role`, `AI-Agent`) to repository guidelines (`AGENTS.md`, `CONTRIBUTING.md`, PR template) and expanded Chapter 6 and the bundled AI skill with ethical & transparent AI attribution best practices.
+
 ## [0.2.1] - 2026-12-26
 
 ### Added

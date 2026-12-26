@@ -1,6 +1,6 @@
 # Chapter 3: Lexicon Design, Versioning & Cross-App Interoperability
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 In ATProto, **Lexicons** are public, machine-readable JSON schemas (identified by reverse-domain NSIDs like `org.example.wiki.page`) that define your record types, XRPC queries, and procedures. Unlike an internal SQL table you can alter at midnight, records written to users' PDSes live forever across thousands of independent servers.
 
@@ -100,3 +100,7 @@ True user freedom means users can also leave the ecosystem cleanly. Pair ATProto
 ---
 
 **Next:** [Chapter 4: AppViews, Firehose Ingestion, Backfill & Standard XRPC](04-appviews-firehose-and-xrpc.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

@@ -1,6 +1,6 @@
 # Chapter 10: Hosting, DevOps, Observability, Backups & Release Engineering
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Running an open-source ATProto app shouldn't require a full-time SRE team or lock you into an expensive cloud bill. This chapter outlines portable hosting recipes, verified Late 2026 Cloudflare/VPS economics, bulletproof backups, low-noise monitoring, incident response, and disciplined release engineering.
 
@@ -98,3 +98,7 @@ Before launching your ATProto web application to the public:
 - [ ] Dual-layer XSS sanitization, magic-byte upload validation, SSRF guards, mutual blocks, Labeler stream, and low-burnout bulk moderation.
 - [ ] Offline-safe PWA UX, isolated local Dev PDS tests, WCAG 2.2 AA accessibility, and plain-language onboarding.
 - [ ] Automated off-site backups (verified by a real restore!), `/health` monitoring, break-glass lockdown, and 4-gate SemVer releases.
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

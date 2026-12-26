@@ -1,6 +1,6 @@
 # Chapter 6: AI Integration Part 1 — AI-Assisted Development & Supporting External Agents
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 AI touches modern AT Protocol apps in **four distinct places**:
 1. **Building & Auditing the App (this chapter):** Using AI coding agents safely to design Lexicons, write code, and audit existing ATProto codebases.
@@ -21,6 +21,19 @@ Before asking an AI agent to write production code in an ATProto repo, add three
   - `lexicon-change`: Enforces drafting schemas first, checking backward compatibility, running `lexicon:validate`, and regenerating types.
   - `verify-pr`: Runs lint, typecheck, tests, and accessibility checks before opening a PR.
 - **Transparent AI PR Disclosure (`CONTRIBUTING.md` & PR Template):** Follow the three-rule open-source norm: (1) *Disclose* which AI tools assisted, (2) *Hold AI code to the exact same standards* as human code, and (3) *Own every line*—verify every NSID, OAuth parameter, and migration manually.
+
+### Ethical & Transparent AI Attribution (Commits, PRs, Docs & Licensing)
+Open-source communities rely on trust and clear provenance. When AI assists with code, Lexicons, or documentation, make attribution effortless and machine-readable:
+- **Stamp Structured Git Commit Trailers:** Append standard trailers to every AI-assisted commit message so provenance survives squashes, forks, and `git log` audits:
+  ```text
+  AI-Model: <model identifier>
+  AI-Role: <authoring | revision | testing | translation | tooling>
+  AI-Agent: <agent harness or CLI>
+  ```
+  *(Optional: add `AI-Reviewed-By: <human reviewer>` for audited releases.)*
+- **Include Visible Footer / Colophon Disclosures on AI-Assisted Docs:** If a guide, handbook, or knowledge-base article was drafted or generated with AI, disclose the human editor, AI model, and agent harness right in the footer or colophon so readers can calibrate trust immediately.
+- **Respect Licensing, Attribution & Public-Domain Clarity:** Credit upstream ATProto specs, tools, and authors accurately; never fabricate citations, benchmarks, or error reports. Because copyright status of heavily AI-generated text varies across jurisdictions, consider dedicating AI-generated documentation and guides to the **Public Domain (`CC0-1.0`)** so downstream communities can reuse and adapt them without legal ambiguity.
+- **Keep Humans Accountable for Security & Accessibility:** Never merge AI-generated auth, SSRF, XSS sanitization, or private-space ACL code without reading every line and running automated tests.
 
 ### Common ATProto Hallucinations to Catch in AI-Generated Code
 
@@ -120,3 +133,7 @@ Design principles for attribution:
 ---
 
 **Next:** [Chapter 7: AI Integration Part 2 — Embedding AI Inside Your ATProto App](07-ai-part-2-integrating-ai-into-your-app.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

@@ -16,6 +16,14 @@ const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8
 const version = pkg.version;
 const lastUpdated = pkg.guideMetadata?.lastUpdated || new Date().toISOString().slice(0, 10);
 const specSnapshot = pkg.guideMetadata?.specSnapshot || 'Late 2026';
+const editorName = pkg.guideMetadata?.editor?.name || 'Doug Holton';
+const editorHandle = pkg.guideMetadata?.editor?.blueskyHandle || '@edtechdev.bsky.social';
+const editorUrl = pkg.guideMetadata?.editor?.blueskyUrl || 'https://bsky.app/profile/edtechdev.bsky.social';
+const aiModel = pkg.guideMetadata?.aiDisclosure?.model || 'Gemini (Google DeepMind)';
+const aiHarness = pkg.guideMetadata?.aiDisclosure?.harness || 'Google Antigravity';
+const aiSummary =
+  pkg.guideMetadata?.aiDisclosure?.summary ||
+  `This guide was generated with AI assistance using ${aiModel} via ${aiHarness}, edited by ${editorName} (${editorHandle}).`;
 const repoUrl = (pkg.repository?.url || 'https://github.com/diglearning/atproto-app-guide').replace(/\.git$/, '');
 
 function escapeHtml(str) {
@@ -297,7 +305,10 @@ const chapterFiles = fs
 
 const chapters = chapterFiles.map((file) => {
   const num = file.slice(0, 2);
-  const raw = fs.readFileSync(path.join(guideDir, file), 'utf8');
+  const raw = fs
+    .readFileSync(path.join(guideDir, file), 'utf8')
+    // Strip per-chapter standalone GitHub footer since the combined book has a running page footer + cover/closing colophon
+    .replace(/\r?\n---\r?\n\r?\n\*Edited by \[Doug Holton\][\s\S]*?\*\s*$/, '\n');
   const parsed = markdownToHtml(raw, `ch${num}`);
   const titleHeading = parsed.headings.find((h) => h.level === 1);
   return {
@@ -353,9 +364,9 @@ const fullHtml = `<!DOCTYPE html>
         color: #6b7280;
       }
       @bottom-left {
-        content: "Updated ${escapeHtml(lastUpdated)} · MIT License";
+        content: "Updated ${escapeHtml(lastUpdated)} · CC0 1.0 Public Domain · AI-generated (${escapeHtml(aiModel)} / ${escapeHtml(aiHarness)})";
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        font-size: 8.5pt;
+        font-size: 7.5pt;
         color: #6b7280;
       }
       @bottom-right {
@@ -431,7 +442,18 @@ const fullHtml = `<!DOCTYPE html>
     }
     .cover-meta dt { color: var(--muted); font-size: 8.5pt; text-transform: uppercase; letter-spacing: 0.06em; }
     .cover-meta dd { margin: 2px 0 0 0; font-weight: 600; }
-    .cover-footer { font-size: 9pt; color: var(--muted); border-top: 1px solid var(--border); padding-top: 16px; }
+    .cover-footer { font-size: 8.8pt; color: var(--muted); border-top: 1px solid var(--border); padding-top: 14px; line-height: 1.5; }
+    .doc-footer {
+      margin-top: 28px;
+      padding: 14px 16px;
+      border-top: 2px solid var(--accent);
+      background: var(--surface);
+      border-radius: 4px;
+      font-size: 8.6pt;
+      color: var(--muted);
+      break-inside: avoid;
+    }
+    .doc-footer p { margin: 4px 0; }
     .toc-page { page-break-after: always; }
     .toc-page h2 { margin-top: 0; margin-bottom: 10px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
     .toc-list { list-style: none; padding-left: 0; margin: 0; }
@@ -566,13 +588,15 @@ const fullHtml = `<!DOCTYPE html>
       <dl class="cover-meta">
         <div><dt>Edition / Version</dt><dd>v${escapeHtml(version)}</dd></div>
         <div><dt>Last Updated</dt><dd>${escapeHtml(lastUpdated)}</dd></div>
+        <div><dt>Editor</dt><dd><a href="${escapeHtml(editorUrl)}">${escapeHtml(editorName)}</a> (${escapeHtml(editorHandle)})</dd></div>
         <div><dt>ATProto Ecosystem Snapshot</dt><dd>${escapeHtml(specSnapshot)}</dd></div>
-        <div><dt>License</dt><dd>MIT (Open Source)</dd></div>
+        <div><dt>License</dt><dd>CC0 1.0 Universal (Public Domain)</dd></div>
+        <div><dt>AI Generation</dt><dd>${escapeHtml(aiModel)} · ${escapeHtml(aiHarness)}</dd></div>
       </dl>
     </div>
     <div class="cover-footer">
-      <strong>Source &amp; AI Agent Skill:</strong> <a href="${escapeHtml(repoUrl)}">${escapeHtml(repoUrl)}</a><br />
-      Includes a progressive-disclosure AI Agent Skill at <code>skills/atproto-web-app-guide/SKILL.md</code>.
+      <strong>Source &amp; AI Agent Skill:</strong> <a href="${escapeHtml(repoUrl)}">${escapeHtml(repoUrl)}</a> (includes progressive-disclosure skill at <code>skills/atproto-web-app-guide/SKILL.md</code>).<br />
+      <strong>AI Disclosure:</strong> ${escapeHtml(aiSummary)}
     </div>
   </section>
 
@@ -591,6 +615,11 @@ ${introParsed.html}
   ${chapters
     .map((ch) => `<article class="chapter" id="${ch.anchor}">\n${ch.html}\n</article>`)
     .join('\n\n')}
+
+  <footer class="doc-footer">
+    <p><strong>Editor:</strong> <a href="${escapeHtml(editorUrl)}">${escapeHtml(editorName)}</a> (${escapeHtml(editorHandle)}) · <strong>License:</strong> CC0 1.0 Universal (Public Domain)</p>
+    <p><strong>AI Generation Disclosure:</strong> ${escapeHtml(aiSummary)}</p>
+  </footer>
 </body>
 </html>
 `;

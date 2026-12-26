@@ -30,13 +30,24 @@ npm run build:pdf
 - When making substantive content updates to a chapter, update its `Last Updated` date in the chapter metadata banner and add an entry to `CHANGELOG.md`.
 - For tagged releases (`vX.Y.Z`), bump `package.json`, sync `README.md` and `skills/atproto-web-app-guide/SKILL.md`, update `CHANGELOG.md`, and verify `npm run check` passes.
 
-## AI-Assisted Contribution Policy
+## AI-Assisted Contribution & Commit Attribution Policy
 
-We welcome thoughtful human + AI collaboration under three rules (inspired by `bluesky-social/atproto`):
+We welcome thoughtful human + AI collaboration under four transparent rules:
 
-1. **Disclose:** State clearly in your PR description if AI tools were used to draft, research, or edit content.
-2. **Follow `AGENTS.md`:** AI-assisted changes are held to the exact same accuracy, vendor-neutrality, and verification standards as human-written changes.
-3. **Verify Every Claim:** Contributors are responsible for verifying that every ATProto NSID, OAuth parameter, Lexicon rule, pricing figure, and URL is real and current—never submit unverified or hallucinated specifications.
+1. **Disclose in PRs & Footer/Docs:** State clearly in your PR description if AI tools were used, naming the model and agent harness.
+2. **Stamp AI Commit Trailers:** Append structured trailers to every AI-assisted commit message so provenance stays readable in `git log`:
+   ```text
+   AI-Model: Gemini (Google DeepMind)
+   AI-Role: authoring, revision
+   AI-Agent: Google Antigravity
+   ```
+   *(Optional: add `AI-Reviewed-By: <human name or handle>` when reviewed by an editor.)*
+3. **Follow `AGENTS.md`:** AI-assisted changes are held to the exact same accuracy, vendor-neutrality, and verification standards as human-written changes.
+4. **Verify Every Claim:** Contributors are responsible for verifying that every ATProto NSID, OAuth parameter, Lexicon rule, pricing figure, and URL is real and current—never submit unverified or hallucinated specifications.
+
+## Public Domain Dedication (CC0 1.0)
+
+By contributing to this repository, you agree to dedicate your contributions to the Public Domain under [CC0 1.0 Universal](LICENSE).
 
 ## Pull Request Scope
 

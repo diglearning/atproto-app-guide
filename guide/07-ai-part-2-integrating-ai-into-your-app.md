@@ -1,6 +1,6 @@
 # Chapter 7: AI Integration Part 2 — Embedding AI Inside Your ATProto App
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Mixed (Production + Experimental noted)`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Mixed (Production + Experimental noted)`
 
 Chapter 6 covered letting users' *external* AI agents interact with your app. This chapter tackles a harder question: **What if you want built-in AI features directly inside your web app**—such as summarizing articles, suggesting alt text, tutoring students, drafting structured fields, or running an in-app assistant?
 
@@ -88,3 +88,7 @@ Experimental architectures such as **Port Authority** (`port-authority.dev`) use
 ---
 
 **Next:** [Chapter 8: Security, Anti-Abuse, Low-Burnout Moderation & Governance](08-security-anti-abuse-and-moderation.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*

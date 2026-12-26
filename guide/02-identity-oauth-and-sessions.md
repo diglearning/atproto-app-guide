@@ -1,6 +1,6 @@
 # Chapter 2: Identity, OAuth 2.1, Sessions & Cross-Subdomain SSO
 
-> **Version:** `0.2.1` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Identity is the foundation of AT Protocol's portability. Getting handles, DIDs, and OAuth 2.1 right from day one prevents painful database migrations and security incidents later.
 
@@ -117,3 +117,7 @@ A public sign-in button shouldn't force your server to accept unlimited unvetted
 ---
 
 **Next:** [Chapter 3: Lexicon Design, Versioning & Cross-App Interoperability](03-lexicons-and-interoperability.md)
+
+---
+
+*Edited by [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · Public Domain ([CC0 1.0](../LICENSE)) · Generated with AI assistance using Gemini (Google DeepMind) via Google Antigravity.*
