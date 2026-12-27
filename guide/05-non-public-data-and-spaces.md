@@ -1,6 +1,6 @@
 # Chapter 5: Non-Public Data, Atproto Spaces & Server-Hosted Private Boundaries
 
-> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
+> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
 
 By default, every standard ATProto repository record is **completely public**—broadcast over relays and archivable by anyone on the internet. Many real-world apps (drafts, private bookmarks, classroom/course spaces, family calendars, personal task lists) genuinely need non-public data.
 
@@ -61,12 +61,13 @@ Expose a clear configuration enum (for example, `APP_PRIVATE_HOSTING_POLICY`):
 
 If your AppView handles *any* private records (whether via Atproto Spaces or server-hosted private fallback), enforce these six non-leak walls in code and automated tests:
 
-1. **Zero Public Broadcast:** Private records must NEVER be emitted to public PDS collections, public `/xrpc/*` list endpoints, RSS/Atom feeds, sitemaps, or public webhooks.
-2. **Zero Search Leakage:** Full-text search (`FTS5` / Postgres `tsvector`) must filter by `visibility = 'public' OR space_id IN (<authenticated_user_spaces>)` **inside the SQL query**, never post-filtered after returning snippets or result counts.
-3. **Zero Link/Mention Leakage:** Public backlink panels, activity feeds, and tag counts must exclude references originating from private spaces—otherwise an attacker can infer the existence or title of private items.
-4. **Zero SSR / Service Worker / CDN Cache Leakage:** Set `Cache-Control: private, no-store` on every private API and HTML response, and explicitly exclude requests carrying `Cookie`, `Authorization`, or `Cache-Control: private` from both browser Service Worker caches (`sw.js`) and CDN edge caches (like Cloudflare Workers) so a cached private view can never be served to another visitor.
-5. **Private Media Proxy:** Images/files attached to private spaces must not live at guessable unauthenticated public URLs; verify session + space membership before streaming bytes.
-6. **Clean Role & Clone Semantics:**
+1. **Zero Public Broadcast & Single Guard Function:** Privacy depends on **where a record is written**, not on its NSID name (`*.space.*` records written via `com.atproto.repo.putRecord` broadcast publicly!). Route every public PDS write through a single `assertPublicWriteAllowed(collection, workspaceVisibility)` guard that throws for any private collection or private workspace, reject public firehose events claiming private visibility, and default offline sync queues to `isPrivate: true` unless the caller explicitly passes `isPrivate: false`.
+2. **Zero Search, Listing, or Discovery Leakage:** Full-text search (`FTS5` / Postgres `tsvector`) must filter by `visibility = 'public' OR space_id IN (<authenticated_user_spaces>)` **inside the SQL query**, never post-filtered after returning snippets or counts. Exclude both `private` **and** `unlisted` workspaces from anonymous listing endpoints (`/api/workspaces`, `/xrpc/...list*`), `robots.txt`, sitemaps, `llms.txt`, and feeds—and return a **uniform `404`** (not `403`) for unauthorized private lookups so attackers cannot enumerate private slugs.
+3. **Zero Cross-Workspace Link/Edge/Annotation Leakage:** Every SQL join that resolves outgoing/incoming links, backlinks, or annotations (`LEFT JOIN nodes ...`) MUST also join the owning workspace table and enforce `workspace.visibility = 'public' OR workspace.uri = :viewerWorkspaceUri`. Otherwise, an attacker can create a public edge pointing at a guessed private AT-URI and harvest private page titles and descriptions from a public backlinks endpoint!
+4. **Zero SSR / Service Worker / CDN Cache Leakage:** Set `Cache-Control: private, no-store` globally on every authenticated or private API and HTML response. In browser Service Workers (`sw.js`), never put authenticated listing endpoints in a public cache allowlist, cache API responses **only** when the server explicitly returns `Cache-Control: public`, never cache `text/html` fallback responses under `/assets/*`, and broadcast `CLEAR_CACHES` on sign-out.
+5. **Private Media Proxy & Dual-Publish Suppression:** Images/files attached to private spaces must not live at guessable unauthenticated public URLs; verify session + space membership before streaming bytes. Force all community dual-publish flags (`site.standard.*`, `community.lexicon.bookmarks.*`) to `false` on private workspaces—even if a workspace was toggled from public to private later.
+6. **Structured Client-Side Encryption Envelopes & Clean Clone Semantics:**
+   - If offering optional client-side encryption on Space drafts, use a versioned structured envelope (`{ v, alg, kid, iv, ct }`) rather than an opaque ciphertext string, and require companion plaintext fields to be empty strings when encrypted so metadata doesn't leak alongside ciphertext.
    - Separate fine-grained roles clearly (`owner`, `editor`, `annotator`, `viewer`) and enforce them server-side on every route.
    - When supporting **workspace cloning** (e.g., copying a course template for a new semester), copy *structure and curated content* while explicitly stripping prior member lists, student annotations, and private discussion threads by default.
 

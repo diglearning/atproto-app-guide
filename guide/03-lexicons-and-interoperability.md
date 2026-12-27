@@ -1,6 +1,6 @@
 # Chapter 3: Lexicon Design, Versioning & Cross-App Interoperability
 
-> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 In ATProto, **Lexicons** are public, machine-readable JSON schemas (identified by reverse-domain NSIDs like `org.example.wiki.page`) that define your record types, XRPC queries, and procedures. Unlike an internal SQL table you can alter at midnight, records written to users' PDSes live forever across thousands of independent servers.
 
@@ -42,6 +42,18 @@ Once real users store records matching a Lexicon on their PDS, breaking changes 
 
 > [!WARNING]
 > **Never edit generated TypeScript/Go Lexicon types by hand.** Always edit the source JSON under `lexicons/` and regenerate types via your build script.
+
+### Pre-Freeze Runtime Validator Traps (Catch Before v1!)
+
+Hand-written runtime validators (such as Zod schemas) routinely diverge from ATProto's Lexicon rules in ways that silently corrupt user repos or break forward compatibility once records live on the network:
+
+1. **Never strip unknown fields:** Zod `z.object(...)` strips unrecognized keys by default! If an edit flow does `read → parse → putRecord`, it will **permanently erase** optional fields added by newer clients or sibling apps. Add `.passthrough()` to every record and nested object schema, and make union types discriminated on `$type` (`z.discriminatedUnion("$type", ...)`) with an open `{ $type: string }` fallback so future union variants survive round-trips.
+2. **Never close `knownValues` with `z.enum(...)`:** Lexicon `knownValues` are **open** enums. Validating them with closed `z.enum(...)` causes deployed AppViews to drop entire records whenever a newer client adds a value. Validate `knownValues` as bounded UTF-8 strings and normalize at the app boundary: display fields fall back to a default, while security/visibility fields (`visibility`, `accessMode`) **fail closed** to the most restrictive setting.
+3. **Never default visibility fail-open to `"public"`:** Require `visibility` explicitly on public container schemas, default database columns to the most restrictive private value, and ensure private-space schemas always inject their private visibility during parsing.
+4. **Enforce DAG-CBOR integer-only numbers:** The ATProto data model forbids floating-point numbers. Use `z.number().int()` everywhere in runtime validators and document that decimal values (ratings, coordinates, effect sizes) must be stored as strings.
+5. **Pair `maxGraphemes` with 3–4× `maxLength` before freezing:** Adding `maxGraphemes` or array `maxLength` caps *after* v1 is a tightening (breaking) change. Set sensible `maxGraphemes` on human display strings (titles, descriptions, alt text) and explicit `maxLength` caps on every array before publishing v1.
+6. **Check ATProto `format`s and reuse canonical defs:** Validate `at-uri`, `cid`, `did`, `datetime`, `language` (BCP-47), and `uri` (rejecting `javascript:`/`data:` and embedded credentials). Reuse canonical `com.atproto.repo.strongRef` rather than redefining `{ uri, cid }`, avoid naming taxonomy fields `facets` (which collides mentally with `app.bsky.richtext.facet` byte ranges), and mark third-party contributor/reviewer DIDs as **unverified claims** in your UI unless they match the repository owner or an endorsed workspace member.
+7. **Require DNS proof before routing `customDomain`:** A `customDomain` string inside a user's PDS record is only an unverified claim. Store verified domains in a separate `UNIQUE`-indexed column populated only after verifying a DNS TXT record (e.g., `_yourapp.<domain> = <ownerDid>`).
 
 ---
 

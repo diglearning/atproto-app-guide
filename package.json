@@ -1,6 +1,6 @@
 {
   "name": "@diglearning/atproto-app-guide",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Public-domain best-practices handbook and AI agent skill for designing, building, auditing, securing, and operating AT Protocol web applications.",

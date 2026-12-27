@@ -66,30 +66,34 @@ if (!changelog.includes(`## [${version}]`)) {
   fail(`CHANGELOG.md must contain a heading for "## [${version}]".`);
 }
 
-// 3. Validate SKILL.md YAML frontmatter
-const skillRel = 'skills/atproto-web-app-guide/SKILL.md';
-const skillPath = path.join(rootDir, skillRel);
-if (!fs.existsSync(skillPath)) {
-  fail(`Missing required AI Agent Skill at ${skillRel}`);
-} else {
-  const skillContent = fs.readFileSync(skillPath, 'utf8');
-  const fmMatch = skillContent.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-  if (!fmMatch) {
-    fail(`${skillRel} is missing YAML frontmatter (--- ... ---).`);
+// 3. Validate SKILL.md YAML frontmatter for all bundled skills
+for (const skillRel of [
+  'skills/atproto-web-app-guide/SKILL.md',
+  'skills/atproto-adversarial-review/SKILL.md',
+]) {
+  const skillPath = path.join(rootDir, skillRel);
+  if (!fs.existsSync(skillPath)) {
+    fail(`Missing required AI Agent Skill at ${skillRel}`);
   } else {
-    const fm = fmMatch[1];
-    for (const field of ['name:', 'description:', 'version:', 'updated:']) {
-      if (!fm.includes(field)) {
-        fail(`${skillRel} YAML frontmatter is missing "${field}".`);
+    const skillContent = fs.readFileSync(skillPath, 'utf8');
+    const fmMatch = skillContent.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    if (!fmMatch) {
+      fail(`${skillRel} is missing YAML frontmatter (--- ... ---).`);
+    } else {
+      const fm = fmMatch[1];
+      for (const field of ['name:', 'description:', 'version:', 'updated:']) {
+        if (!fm.includes(field)) {
+          fail(`${skillRel} YAML frontmatter is missing "${field}".`);
+        }
       }
-    }
-    if (!fm.includes(version)) {
-      fail(`${skillRel} frontmatter version must match package.json (${version}).`);
+      if (!fm.includes(version)) {
+        fail(`${skillRel} frontmatter version must match package.json (${version}).`);
+      }
     }
   }
 }
 
-// 4. Validate all 10 chapters
+// 4. Validate all 11 chapters
 const guideDir = path.join(rootDir, 'guide');
 if (!fs.existsSync(guideDir)) {
   fail('Missing guide/ directory.');
@@ -99,8 +103,8 @@ if (!fs.existsSync(guideDir)) {
     .filter((f) => /^\d{2}-.*\.md$/.test(f))
     .sort();
 
-  if (chapters.length !== 10) {
-    fail(`Expected 10 numbered chapters in guide/, found ${chapters.length}.`);
+  if (chapters.length !== 11) {
+    fail(`Expected 11 numbered chapters in guide/, found ${chapters.length}.`);
   }
 
   for (let i = 0; i < chapters.length; i++) {

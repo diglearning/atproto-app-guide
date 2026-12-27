@@ -1,6 +1,6 @@
 # Chapter 8: Security, Anti-Abuse, Low-Burnout Moderation & Governance
 
-> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 In an open federated network like ATProto, **anyone on the internet can publish records matching your Lexicons** and trigger your firehose ingestor. And as the **2026 IFTAS Social Web Operations Report** underscores, the #1 reason open-source community admins burn out isn't server hardware—it's unstructured moderation load, spam waves, and missing safety defaults.
 
@@ -10,22 +10,24 @@ Design security and low-burnout moderation *into* your architecture from week on
 
 ## 8.1 Web Application Security Essentials
 
-### 1. Dual-Layer XSS Sanitization (Client + SSR)
-User-authored Markdown, HTML snippets, and imported metadata are hostile until sanitized:
-- **Client-side:** Sanitize all rendered HTML with **DOMPurify** using an explicit tag/attribute allowlist and `FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'svg', 'math']` (unless embeds pass a strict domain allowlist like `youtube-nocookie.com`).
-- **Server-side (SSR / Feeds / Exports):** Never assume client-only sanitization protects server-rendered HTML, OpenGraph tags, or JSON-LD! Escape all dynamic attributes and run a server-side allowlist sanitizer on SSR HTML; escape `</script>` inside `<script type="application/ld+json">` payloads (replacing `<` with `\u003c`).
-- **Strict Security Headers:** Ship `Content-Security-Policy` (no `unsafe-eval`, tight `script-src` and `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Strict-Transport-Security` (HSTS).
+### 1. Real HTML5 Parser Sanitization (Client + SSR) & Nonce CSP
+User-authored Markdown, HTML snippets, rich-text editor bridges, Mermaid diagrams, and imported metadata are hostile until sanitized:
+- **Never write a regex HTML sanitizer for SSR!** Regex tag matchers break catastrophically on valid HTML5 constructs like `<img src=x alt="<" onerror=...>`, `<details/open/ontoggle=...>`, attribute-quoted angle brackets, and tag-rejoining (`<<x>img src=x onerror=...>`). Always use a real HTML5 tokenizer/parser (`sanitize-html` backed by `htmlparser2` on Node/Workers SSR, and **DOMPurify** in the browser) with explicit tag/attribute allowlists, `SANITIZE_NAMED_PROPS: true` (or `user-content-` ID prefixing to block DOM clobbering), restricted `<input type="checkbox" disabled>`, and URI checks that reject both protocol-relative (`//evil.example`) and backslash-relative (`/\evil.example`) URLs.
+- **Sanitize secondary sinks too:** Run DOMPurify over rendered SVG diagrams (e.g., Mermaid) and over Markdown-to-WYSIWYG bridge HTML (using per-call random placeholder nonces instead of static `@@BLOCK_0@@` markers and dynamic backtick fence lengths on code blocks). Escape HTML before inserting `<mark>` tags into FTS search snippets, and escape `<` as `\u003c` inside `<script type="application/ld+json">` payloads.
+- **Strict Per-Request Nonce CSP (Drop `'unsafe-inline'` in `script-src`):** Generate a fresh cryptographic nonce per HTML response (`script-src 'self' 'nonce-<random>'`), avoid loading third-party translation/analytics scripts by default (prefer native browser translation), restrict `connect-src` to `https: wss:` in production, and ship `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Strict-Transport-Security` (HSTS).
 
 ### 2. Safe File Uploads & Blocking SVG XSS
 - **Never serve user-uploaded `.svg` files inline** on your app's origin—SVG supports embedded `<script>` tags and triggers same-origin XSS. Restrict image uploads to raster formats (`image/png`, `image/jpeg`, `image/webp`, `image/gif`).
 - **Verify binary magic bytes** on the server—never trust the browser's `Content-Type` header or filename extension.
 - Serve user-uploaded attachments with `Content-Security-Policy: default-src 'none'; sandbox` and `X-Content-Type-Options: nosniff` (or from a separate media subdomain).
 
-### 3. SSRF Protection for URL Importers, Webhooks & `did:web`
-Whenever your server fetches a user-supplied URL (link previews, RSS feeds, `did:web` documents, or outbound webhooks):
-- Allow only `https://` (or `http://` only in local dev).
-- Resolve DNS **before** connecting and reject loopback (`127.0.0.0/8`, `::1`), RFC 1918 private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), link-local / cloud metadata IPs (`169.254.169.254`, `fe80::/10`), and carrier-grade NAT (`100.64.0.0/10`).
-- Re-validate every HTTP redirect target against the same IP blocklist, cap redirect hops (max 3), and enforce strict response byte limits and timeouts (e.g., 5–10 seconds, max 2 MB).
+### 3. Connect-Time SSRF Protection & CID-Verified Blob Proxies
+Text-only hostname regexes fail against DNS rebinding, IPv6 brackets (`[::1]`), hex IPv4-mapped IPv6 (`[::ffff:a9fe:a9fe]`), trailing DNS dots (`localhost.`), CGNAT/Alibaba metadata (`100.100.100.200`), and HTTP redirects—while crude prefix regexes like `/^fc|^fd/` accidentally block legitimate public domains like `fda.gov`! Build **one shared `safeFetch()` helper** used by every outbound HTTP caller (URL importers, RSS/Atom feeds, `did:web` resolvers, remote federation, webhooks):
+- **Full IP Blocklist (`net.BlockList`):** Strip IPv6 brackets and trailing dots; unwrap both dotted and hex IPv4-mapped IPv6 (`::ffff:0:0/96`); block `0.0.0.0/8`, `10/8`, `100.64/10`, `127/8`, `169.254/16`, `172.16/12`, `192.0.0/24`, `192.168/16`, `198.18/15`, `224/3`, `::/128`, `::1/128`, `fc00::/7`, `fe80::/10`, `ff00::/8`, and NAT64 `64:ff9b::/96`.
+- **Connect-Time DNS Validation:** Hook `dns.lookup({ all: true })` directly inside your HTTP client's transport connector (e.g., an `undici` `Agent` `connect.lookup` callback) so the IP you validate is the exact IP you open a socket to—closing the TOCTOU DNS-rebinding window.
+- **Manual Redirect Re-Validation & Streaming Caps:** Always pass `redirect: "manual"`, re-validate every `Location` hop (max 4 hops), enforce strict timeouts and streaming byte caps (defeating gzip/brotli memory bombs), and parse HTML/XML with linear $O(N)$ scanners rather than backtracking regexes.
+- **Strict Origin Parsing & Generic Errors:** Whenever concatenating a caller-supplied origin (`${origin}/api/...`), parse with `new URL(origin)` and reject any input with `pathname !== "/"`, `search`, `hash`, or credentials (blocking `#`/`?` path smuggling). Return generic fetch errors to callers instead of echoing `JSON.parse` snippets of internal response bodies.
+- **CID-Verified Blob Proxies (`/blobs/:did/:cid`):** Never accept an untrusted `?pds=` query parameter on a blob proxy! Always resolve the PDS endpoint exclusively from the `:did`'s verified DID document via `safeFetch()`, verify the downloaded bytes' SHA-256 multihash against `:cid` (CIDv0/CIDv1) before caching or serving, and key disk caches by `hash(did)/cid` so an attacker cannot poison another user's CID cache entry.
 
 ### 4. Unified Server-Derived Authorization Policy
 Never accept an actor's `did`, role, or workspace permission from a JSON request body or client header in production!

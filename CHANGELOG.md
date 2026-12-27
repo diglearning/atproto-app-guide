@@ -7,6 +7,17 @@ This project uses [Semantic Versioning](https://semver.org/) for handbook editio
 - **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
 - **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
 
+## [0.4.0] - 2026-12-27
+
+### Added
+- **Chapter 11: Adversarial Pre-Launch Reviews (`guide/11-adversarial-prelaunch-reviews.md`):** Complete playbook for running stateless, multi-lens, cross-model ("Goldfish") pre-launch audits across Lexicon freeze, AuthN/AuthZ/Privacy, XSS/SSRF/XRPC/MCP/OAuth, and Ops—complete with P0/P1/P2 proof standards, copy-pasteable prompts, and exploit regression test patterns.
+- **Portable Adversarial Review Skill (`skills/atproto-adversarial-review/SKILL.md`):** Standalone installable Agent Skill for running read-only, proof-backed pre-launch red-team audits on any ATProto web application.
+- **Pre-Freeze Lexicon & Validator Traps (Ch. 3):** Non-destructive `.passthrough()` Zod objects, discriminated `$type` unions with open fallback, never closing `knownValues` with `z.enum()`, fail-closed `visibility`, DAG-CBOR integer-only numbers, `maxGraphemes` + 3–4× `maxLength`, array caps, `com.atproto.repo.strongRef`, unverified contributor DID claims, and DNS TXT proof for `customDomain`.
+- **Auth, Session & Token Hardening (Ch. 2):** Fail-closed `SESSION_SECRET` (>= 32 chars), persistent single-use Service Auth `jti` replay protection, bidirectional handle verification with `doc.id === did`, per-DID session epochs, splitting automation bearer tokens from admin tokens & hashed per-workspace scoped tokens, constant-time `timingSafeEqual`, CSRF Origin/Content-Type checks, and strict loopback host checks.
+- **Private/Unlisted Non-Leak Hardening (Ch. 5):** Privacy depends on storage transport not NSID name (`assertPublicWriteAllowed()`), uniform `404` on unauthorized private lookups, SQL workspace-visibility joins on cross-workspace backlinks/edges/annotations, excluding `unlisted` from anonymous listings & `robots.txt`, structured client-side encryption envelopes `{ v, alg, kid, iv, ct }`, and public-only Service Worker caching.
+- **HTML5 Parser Sanitization, Nonce CSP & Connect-Time SSRF Defense (Ch. 8):** Replacing regex SSR sanitizers with real HTML5 tokenizers (`sanitize-html`/DOMPurify), per-request nonce CSP without `'unsafe-inline'`, DOMPurify on Mermaid SVGs and rich-text bridges, unified `safeFetch()` (`net.BlockList`, IPv6 bracket & hex IPv4-mapped unwrapping, connect-time `undici` DNS lookup, `redirect: "manual"`, strict origin parser), and CIDv0/v1 sha2-256 verification on `/blobs/:did/:cid`.
+- **Pre-DDL SQLite Upgrades & Immutable Migrations (Ch. 10):** Ordering idempotent `ALTER TABLE` statements before `CREATE INDEX` DDL (with legacy-DB boot tests) and enforcing immutable numbered SQL/D1 migrations via CI.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

@@ -1,6 +1,6 @@
 # ATProto Web App Quick Checklists & Existing-App Audit Rubric
 
-> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026`
+> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026`
 
 Compact verification checklists and a severity-scored Existing-App Audit Rubric usable even when this skill is installed standalone without the full `guide/` chapters.
 
@@ -25,13 +25,13 @@ When auditing an existing ATProto repository, classify each gap into one of thre
 - [ ] OAuth 2.1 uses PKCE (S256) + PAR + DPoP + CIMD (`client-metadata.json`); zero App Password prompts in web UI.
 - [ ] Scopes use granular Permission Sets (`repo:<nsid>`, `blob:<mime>`, `include:<set>`) instead of `transition:generic`.
 - [ ] Local dev uses `http://127.0.0.1:<port>/oauth/callback` (RFC 8252 loopback).
-- [ ] BFF sessions use signed `HttpOnly; Secure; SameSite=Lax` cookies, CSRF Origin checks on mutations, and `session_epoch` emergency revocation.
+- [ ] BFF sessions use fail-closed `SESSION_SECRET` (>= 32 chars outside `local`), signed `HttpOnly; Secure; SameSite=Lax` cookies, CSRF Origin/Content-Type checks on mutations, global + per-DID `session_epoch` revocation, constant-time `timingSafeEqual`, and strict separation between automation tokens and admin tokens.
 - [ ] Cross-subdomain suites configure optional `COOKIE_DOMAIN=.example.org` (unset/host-only by default).
 
 ## B. Lexicon & Interop Checklist
 - [ ] Canonical JSON schemas live under `lexicons/<nsid-path>.json` and validate in CI.
 - [ ] Generated types are never hand-edited.
-- [ ] Zero breaking changes inside an existing NSID (no new required fields, no renames/removals, no type narrowing).
+- [ ] Zero breaking changes inside an existing NSID; Zod validators use `.passthrough()` (never stripping unknown fields), never close `knownValues` with `z.enum()`, enforce DAG-CBOR integers (`z.number().int()`), bound arrays with `maxLength`, pair `maxGraphemes` with 3–4× `maxLength`, and require explicit `visibility` (never `.default("public")`).
 - [ ] `maxLength` validated against **UTF-8 byte length** (`TextEncoder`), never UTF-16 `.length`, rejecting oversized writes cleanly instead of silently truncating.
 - [ ] Mutable human slugs separated from stable opaque `TID` record keys (with durable AppView redirects across renames); cross-repo references resolve via explicit owner-authored bindings rather than global slug recency.
 - [ ] `createdAt` (ISO-8601 UTC) included; `strongRef` (`{ uri, cid }`) used for verifiable citations; blobs used for binary media with mandatory `alt` text.
@@ -55,7 +55,7 @@ When auditing an existing ATProto repository, classify each gap into one of thre
 - [ ] Native Space sync adapter stays disabled by default until certified against a real multi-account non-simulator Space implementation; PDS Spaces capability probed dynamically with explicit resolved Space identity and **zero** fallback to generic `putRecord` / public collections.
 - [ ] Private sync states (`synced` / `pending` / `permission_revoked` / `unavailable`) surfaced explicitly with local recovery if access is revoked; client IndexedDB queues enforce `ownerScope` and `WriteIntent` validation.
 - [ ] Admin custody policy configurable (`pds-spaces-only` | `server-hosted` | `disabled`), defaulting to `pds-spaces-only` for volunteer self-hosters.
-- [ ] Private data excluded from public XRPC lists, RSS/sitemaps, public backlink counts, and SQL-filtered inside FTS queries.
+- [ ] Private & unlisted data excluded from public XRPC/API lists, `robots.txt`, RSS/sitemaps, cross-workspace backlink/edge SQL joins, and FTS queries; unauthorized private lookups return uniform `404`; every public PDS write passes through `assertPublicWriteAllowed()`.
 - [ ] All private API/HTML responses emit `Cache-Control: private, no-store`, Service Workers and CDN caches bypass requests carrying `Cookie`/`Authorization` or `Cache-Control: private`, and private media verifies membership before streaming.
 
 ## E. AI Development, External Agents & Embedded AI Checklist

@@ -1,6 +1,6 @@
 # AT Protocol Web Application Guide
 
-> **Guide Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Ecosystem Snapshot:** `Late 2026` · **Editor:** [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · **License:** [CC0 1.0 Public Domain](LICENSE)
+> **Guide Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Ecosystem Snapshot:** `Late 2026` · **Editor:** [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · **License:** [CC0 1.0 Public Domain](LICENSE)
 
 A practical, vendor-neutral engineering handbook—and installable AI Agent Skill—for designing, building, auditing, securing, and operating open-source **AT Protocol (ATProto)** web applications.
 
@@ -66,15 +66,18 @@ Start here to choose the simplest tier that satisfies your requirements:
 | **07** | [AI Part 2: Integrating AI Into Your App](guide/07-ai-part-2-integrating-ai-into-your-app.md) | Thin AI Gateway + optional Witness Proxy, OpenRouter OAuth PKCE BYOK, consumer OAuth caveats, local WebGPU/Ollama, experimental browser routers |
 | **08** | [Security, Anti-Abuse & Moderation](guide/08-security-anti-abuse-and-moderation.md) | Dual-layer XSS sanitization, SVG/binary upload safety, SSRF, rate limits & trust tiers, mutual blocks, Labeler streams, IFTAS denylists, bulk & AI-assisted triage |
 | **09** | [Local-First UX, Testing & Accessibility](guide/09-local-first-ux-and-accessibility.md) | Offline IndexedDB sync queues, isolated local Dev PDS (`127.0.0.1` RFC 8252), WCAG 2.2 AA standards, jargon-free onboarding |
-| **10** | [Hosting, DevOps, Backups & Releases](guide/10-hosting-devops-backups-and-releases.md) | Portable hosting options & 2026 Cloudflare pricing, atomic SQLite/Litestream backups, `/health` & `/metrics`, alerts, break-glass lockdown, 4-gate releases |
+| **10** | [Hosting, DevOps, Backups & Releases](guide/10-hosting-devops-backups-and-releases.md) | Portable hosting options & 2026 Cloudflare pricing, atomic SQLite/Litestream backups, pre-DDL upgrades & immutable D1 migrations, `/health`, alerts, break-glass lockdown, 4-gate releases |
+| **11** | [Adversarial Pre-Launch Reviews](guide/11-adversarial-prelaunch-reviews.md) | Stateless multi-lens cross-model ("Goldfish") audits across Lexicon freeze, AuthN/AuthZ, XSS/SSRF/OAuth & ops, P0/P1/P2 proof standards, copy-pasteable prompts & exploit regression tests |
 
 ---
 
 ## Using This Guide with AI Coding Agents
 
-This repository ships an installable, progressive-disclosure **Agent Skill** at [`skills/atproto-web-app-guide/SKILL.md`](skills/atproto-web-app-guide/SKILL.md) with standalone checklists at [`references/quick-checklists.md`](skills/atproto-web-app-guide/references/quick-checklists.md).
+This repository ships two installable, progressive-disclosure **Agent Skills**:
+- [`skills/atproto-web-app-guide/SKILL.md`](skills/atproto-web-app-guide/SKILL.md) (with [`references/quick-checklists.md`](skills/atproto-web-app-guide/references/quick-checklists.md)) — greenfield architecture design (Track A) and general existing-app gap analysis (Track B).
+- [`skills/atproto-adversarial-review/SKILL.md`](skills/atproto-adversarial-review/SKILL.md) — deep, read-only, stateless multi-lens pre-launch red-team audits covering Lexicon v1 freeze traps, AuthN/AuthZ, private/unlisted leaks, HTML5 XSS/CSP, connect-time SSRF/CID blobs, and migration safety.
 
-Rather than flooding an agent's context window with all 10 chapters at once, the skill provides a compact decision tree, non-negotiable ATProto guardrails, an Existing-App Audit rubric, and pointers to load only the chapter(s) relevant to the current task.
+Rather than flooding an agent's context window with all 11 chapters at once, each skill provides compact decision trees, non-negotiable ATProto guardrails, and pointers to load only the chapter(s) relevant to the current task.
 
 ### Install the Skill
 

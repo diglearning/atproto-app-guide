@@ -1,6 +1,6 @@
 # Chapter 2: Identity, OAuth 2.1, Sessions & Cross-Subdomain SSO
 
-> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Identity is the foundation of AT Protocol's portability. Getting handles, DIDs, and OAuth 2.1 right from day one prevents painful database migrations and security incidents later.
 
@@ -24,10 +24,10 @@ A common bug in early ATProto apps is hardcoding resolution against `https://plc
 
 ### Bidirectional Handle Verification
 
-Never trust an unverified handle claim:
+Never trust an unverified handle claim—especially during session registration or admin role binding:
 1. Resolve handle → DID via DNS TXT (`_atproto.<handle>`) or HTTPS (`https://<handle>/.well-known/atproto-did`).
-2. Resolve that DID's DID Document and verify the handle appears in `alsoKnownAs` (`at://<handle>`).
-3. If the two sides disagree, display the raw DID (or an `"invalid handle"` badge) instead of letting someone spoof another user's domain.
+2. Resolve that DID's DID Document (verifying `doc.id === requestedDid` so a misbehaving resolver cannot substitute another DID) and verify the handle appears in `alsoKnownAs` (`at://<handle>`).
+3. If the two sides disagree, display the raw DID (or an `"invalid handle"` badge) instead of letting someone spoof another user's domain—and **never** grant admin or moderator privileges based on an unverified handle supplied in a JSON request body.
 
 ---
 
@@ -80,22 +80,28 @@ Legacy `com.atproto.server.createSession` with App Passwords grants broad accoun
 
 When a browser or third-party client needs to prove its identity to an AppView or auxiliary microservice *without* sharing PDS OAuth refresh tokens:
 1. The client asks the user's PDS for a short-lived signed JWT (`com.atproto.server.getServiceAuth`) scoped to a specific audience (`aud: did:web:app.example.org`) and Lexicon method (`lxm: org.example.app.getPrivateFeed`).
-2. The AppView verifies the JWT signature against the user's resolved DID public key (`#atproto` verification method), checks `aud`, `lxm`, and `exp` (typically 60 seconds), and authorizes the request.
+2. The AppView verifies the JWT signature against the user's resolved DID public key (`#atproto` verification method, confirming `doc.id === iss`), requires exact `aud` and `lxm` matches, enforces `exp` (typically 60 seconds), and **records the single-use `jti` claim in persistent storage** (SQLite/Postgres/Redis, not process RAM alone) so a captured token cannot be replayed across worker instances or restarts.
 
 This enables clean, stateless authentication across separate AppViews, upload proxies, and AI gateways.
 
 ---
 
-## 2.5 Browser Sessions & Cross-Subdomain Suite SSO
+## 2.5 Browser Sessions, Bearer Token Hygiene & Cross-Subdomain Suite SSO
 
 For Tier 3 and Tier 4 BFF servers:
+- **Fail-Closed Session Secrets:** Throw on startup outside `local` dev if `SESSION_SECRET` is missing or shorter than 32 random bytes—never fall back to a hardcoded string or derive the session signing key from another token. Also refuse to boot `ENV=local` when `BASE_URL` is a non-loopback public host.
 - Store OAuth access/refresh tokens and DPoP keys **only on the server** (encrypted at rest or in a protected database table).
-- Issue the browser a signed, opaque **`HttpOnly; Secure; SameSite=Lax`** session cookie.
-- **Session Epoch / Emergency Revocation:** Include a global integer `session_epoch` (and per-user `revoked_before` timestamp) in session verification. Incrementing `session_epoch` immediately invalidates every active browser session across the deployment during an incident without rotating TLS certificates.
+- Issue the browser a signed, opaque **`HttpOnly; Secure; SameSite=Lax`** session cookie (wrap cookie parsing in `try/catch` so malformed cookies never trigger 500s).
+- **Global & Per-User Session Epochs:** Include both a global integer `session_epoch` and a **per-DID `user_epoch`** inside the signed cookie payload. Incrementing the global epoch invalidates all sessions during an incident; incrementing `user_epoch` immediately revokes all cookies for a single user on logout, password/handle reset, or moderator suspension—even before cookie TTL expires.
+- **Separate Automation Tokens from Admin Tokens:** Never give an AI/automation bearer token blanket site-admin privileges or allow it to spoof arbitrary DIDs. Split credentials cleanly:
+  - Proposal/automation bearer tokens: lowest privilege (e.g., propose-only).
+  - Dedicated ops/admin bearer tokens: separate secret, ops-only.
+  - Per-workspace scoped API tokens (`read | propose | edit`): stored hashed (SHA-256), never plaintext, revocable individually.
+  - Compare every secret/token with constant-time `crypto.timingSafeEqual` (never `===`).
+- **CSRF & Origin Hygiene:** Enforce `Origin` / `Sec-Fetch-Site` checks and require `application/json` (rejecting `text/plain` simple-request form posts) on all cookie-authenticated mutating routes (`POST`/`PUT`/`PATCH`/`DELETE`), and require exact same-origin `Origin` on OAuth Client Assertion Backend endpoints. Derive canonical callback origins strictly from configured `BASE_URL`—never from unvalidated `Host` or `X-Forwarded-Host` headers—and gate `X-Forwarded-For` IP extraction behind an explicit `TRUST_PROXY=true` flag.
 - **Cross-Subdomain SSO (Tier 4 Suites):** Expose an optional environment variable such as `APP_COOKIE_DOMAIN=.example.org`.
   - Default (unset): cookie is host-only (safest for single-app installs).
   - Set to `.example.org`: signing in on `app1.example.org` automatically authenticates the user on `app2.example.org` and `auth.example.org` with zero extra login prompts.
-  - Pair cross-subdomain cookies with strict **Origin/Referer CSRF checks** on every mutating endpoint (`POST`/`PUT`/`DELETE`).
 
 ---
 
@@ -104,6 +110,7 @@ For Tier 3 and Tier 4 BFF servers:
 ATProto OAuth servers treat `localhost` specially under RFC 8252:
 - Use `http://127.0.0.1:<port>/oauth/callback` as the redirect URI (not `http://localhost:<port>`).
 - Use `http://localhost?redirect_uri=...&scope=...` as the loopback `client_id` during local testing against public PDSes—or run an isolated local Dev PDS (see [Chapter 9](09-local-first-ux-and-accessibility.md)).
+- **Strict Loopback Detection:** Check exact hostname equality (`hostname === "127.0.0.1" || hostname === "localhost" || hostname === "[::1]"`), **never** substring checks like `hostname.includes("localhost")` (which `evil-localhost.example` would match!). Default production browser builds to public OAuth mode and never auto-trigger OAuth redirects from unauthenticated query parameters.
 
 ---
 

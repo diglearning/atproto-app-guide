@@ -1,6 +1,6 @@
 # Chapter 7: AI Integration Part 2 — Embedding AI Inside Your ATProto App
 
-> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Mixed (Production + Experimental noted)`
+> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Mixed (Production + Experimental noted)`
 
 Chapter 6 covered letting users' *external* AI agents interact with your app. This chapter tackles a harder question: **What if you want built-in AI features directly inside your web app**—such as summarizing articles, suggesting alt text, tutoring students, drafting structured fields, or running an in-app assistant?
 

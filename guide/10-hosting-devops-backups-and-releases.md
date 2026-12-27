@@ -1,6 +1,6 @@
 # Chapter 10: Hosting, DevOps, Observability, Backups & Release Engineering
 
-> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Running an open-source ATProto app shouldn't require a full-time SRE team or lock you into an expensive cloud bill. This chapter outlines portable hosting recipes, verified Late 2026 Cloudflare/VPS economics, bulletproof backups, low-noise monitoring, incident response, and disciplined release engineering.
 
@@ -82,22 +82,13 @@ Before tagging a release (`vX.Y.Z`), require automated CI to pass four gates:
 ### Automated Releases & Operator Upgrade Loop
 - Tagging `vX.Y.Z` triggers GitHub Actions to publish versioned container images (`ghcr.io/<org>/<app>:vX.Y.Z`, `:vX.Y`, `:latest`), attach release artifacts, and create a GitHub Release with upgrade notes.
 - **Avoid blind auto-upgrades on stateful servers!** Instead, show the running version alongside an optional, on-demand **"Check for Updates"** button in the Admin Operations panel (comparing against GitHub Releases API) so operators upgrade intentionally after an automatic pre-upgrade backup (`backup` → `docker compose pull` → `docker compose up -d`).
-- **Forward-Only, Idempotent DB Migrations:** Run schema migrations automatically on startup inside a transaction after verifying a recent backup exists; never require operators to manually run SQL snippets during routine upgrades.
+- **Forward-Only, Immutable Migrations & Pre-DDL SQLite Upgrades:**
+  - **Never edit applied SQL migration files in place** (e.g., `0001_initial.sql`). Managed databases like Cloudflare D1 record applied filenames and will never re-run a modified `0001`, leaving deployed instances missing newly added tables and columns. Freeze applied migrations, append every schema change as a new numbered file (`0002_*.sql`, `0003_*.sql`), and add a CI check that fails PRs modifying or deleting existing migration files.
+  - **Order SQLite auto-migrations safely:** On self-hosted SQLite apps that run `CREATE TABLE IF NOT EXISTS ...; CREATE INDEX IF NOT EXISTS ...` on startup, run idempotent `ALTER TABLE ... ADD COLUMN` statements **before** executing the full DDL (catching `no such table` on fresh DBs). Otherwise, adding a new index on a newly added column will crash every existing self-hoster on boot with `no such column`! Keep an automated regression test that boots your store against a frozen snapshot of an older-DDL SQLite database.
 
 ---
 
-## Final Summary Checklist
-
-Before launching your ATProto web application to the public:
-- [ ] Architecture tier matches actual scale and budget (not over-engineered).
-- [ ] OAuth 2.1 + DID-keyed storage (`did:plc` & `did:web`) + granular Permission Sets.
-- [ ] Lexicons validated in CI, backward-compatible, and dual-published where shared schemas fit.
-- [ ] Resumable firehose cursors, per-DID ordering, backfill jobs, `#identity`/`#account` handling, and `/xrpc/*` + `did.json`.
-- [ ] Strict privacy boundaries (never leaking private data to public collections, search, feeds, or CDN caches).
-- [ ] Sustainable AI strategy (zero-cost Agent Skills/local MCP; capped Gateway or OAuth PKCE BYOK for embedded AI).
-- [ ] Dual-layer XSS sanitization, magic-byte upload validation, SSRF guards, mutual blocks, Labeler stream, and low-burnout bulk moderation.
-- [ ] Offline-safe PWA UX, isolated local Dev PDS tests, WCAG 2.2 AA accessibility, and plain-language onboarding.
-- [ ] Automated off-site backups (verified by a real restore!), `/health` monitoring, break-glass lockdown, and 4-gate SemVer releases.
+**Next:** [Chapter 11: Adversarial Pre-Launch Reviews (Stateless Multi-Lens Audits)](11-adversarial-prelaunch-reviews.md)
 
 ---
 

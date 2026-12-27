@@ -1,7 +1,7 @@
 ---
 name: atproto-web-app-guide
 description: Best-practices architecture, security, Lexicon, AI integration, moderation, and DevOps guide for designing a new AT Protocol (ATProto) web application OR auditing and upgrading an existing ATProto codebase—from static client-only SPAs to full custom AppViews and multi-app suites.
-version: "0.3.0"
+version: "0.4.0"
 updated: "2026-12-27"
 spec_snapshot: "Late 2026"
 ---
@@ -93,4 +93,5 @@ If working inside the full `atproto-app-guide` repository, read the exact chapte
 | Embedding AI inside an app (AI Gateway, Witness Proxy, OpenRouter OAuth PKCE, local models) | `guide/07-ai-part-2-integrating-ai-into-your-app.md` |
 | XSS, SVG/media uploads, SSRF, rate limits, mutual blocks, Labelers, IFTAS, bulk & AI triage moderation | `guide/08-security-anti-abuse-and-moderation.md` |
 | Offline PWA sync queues, local Dev PDS testing, WCAG 2.2 AA, plain-language UX | `guide/09-local-first-ux-and-accessibility.md` |
-| Cloudflare/VPS/Docker hosting, SQLite/Litestream backups, `/health`, alerts, lockdown, releases | `guide/10-hosting-devops-backups-and-releases.md` |
+| Cloudflare/VPS/Docker hosting, SQLite/Litestream backups, immutable D1 migrations, `/health`, alerts, lockdown, releases | `guide/10-hosting-devops-backups-and-releases.md` |
+| Stateless multi-lens cross-model adversarial pre-launch audits, copy-pasteable prompts & exploit regression tests | `guide/11-adversarial-prelaunch-reviews.md` |
