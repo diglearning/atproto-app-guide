@@ -7,6 +7,17 @@ This project uses [Semantic Versioning](https://semver.org/) for handbook editio
 - **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
 - **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
 
+## [0.3.0] - 2026-12-27
+
+### Added
+- **Lexicons & Cross-Repo Identity (Ch. 3):** Explicit UTF-8 byte vs. UTF-16 `.length` `maxLength` validation rules (zero silent truncation), stable opaque `TID` record identity + durable AppView slug redirects across renames, and explicit owner-authored cross-repo bindings over hijackable global slug heuristics.
+- **Confirmed PDS-First Publication, Bounded Retrieval & Reversible Migrations (Ch. 4):** Optimistic `swapRecord` preconditions + PDS-first publication ordering, single shared record-to-SQLite projection preserving confirmed CIDs, contiguous cursor tracking, indexed `EXPLAIN QUERY PLAN` bounded SQLite traversal + UTF-8 byte-capped responses, and manifest-driven dry-run migrations with BOM/leading-newline frontmatter hygiene and atomic checkpoints.
+- **Storage Isolation & Certified Space Gating (Ch. 5):** Owner-scoped IndexedDB (`ownerScope`), explicit `WriteIntent` guards, public-only Service Worker/edge cache exclusions, and gating optional native Atproto Space sync behind real non-simulator multi-account isolation certification.
+- **MCP Capability Ceilings & Data-Channel Isolation (Ch. 6):** Defaulting local MCP servers to `propose`/`read` mode with immutable capability ceilings, batch proposal receipts via `POST /proposals`, exact-origin credential scoping with `redirect: "manual"`, shared versioned skill safety contracts, and human-only review receipts.
+- **Unified Auth, Bounded Structured Parsing & Portable Export Security (Ch. 8):** Server-derived authorization policies across REST/XRPC/MCP, DoS-safe bounded YAML/JSON block parsing (`maxAliasCount: 0`, prototype-key rejection), and allowlist export serialization with SHA-256 checksums and leakage audits.
+- **Real-Browser WCAG 2.2 AA & Testing Pyramid (Ch. 9):** Concrete Shadow-DOM accessibility pitfalls (programmatic skip-link focus, excluding collapsed `<details>` descendants in modal focus traps, restoring focus on lazy-unmounted modal disconnect, WAI-ARIA `combobox` + `aria-activedescendant`, roving `tabindex` + `role="tabpanel"`, `:focus-within`/`a:focus-visible` rings, SSR skip links), lightweight reader code-splitting, and combining contract/query-plan tests with live browser accessibility audits.
+- **Updated Bundled Agent Skill & Checklists (`SKILL.md`, `references/quick-checklists.md`):** Synced all new security, storage-isolation, MCP capability-ceiling, and live-browser WCAG 2.2 AA verification items for both greenfield and existing-app audit tracks.
+
 ## [0.2.2] - 2026-12-26
 
 ### Changed

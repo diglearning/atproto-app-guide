@@ -1,6 +1,6 @@
 # AT Protocol Web Application Guide
 
-> **Guide Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Ecosystem Snapshot:** `Late 2026` · **Editor:** [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · **License:** [CC0 1.0 Public Domain](LICENSE)
+> **Guide Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Ecosystem Snapshot:** `Late 2026` · **Editor:** [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · **License:** [CC0 1.0 Public Domain](LICENSE)
 
 A practical, vendor-neutral engineering handbook—and installable AI Agent Skill—for designing, building, auditing, securing, and operating open-source **AT Protocol (ATProto)** web applications.
 

@@ -1,6 +1,6 @@
 # Chapter 3: Lexicon Design, Versioning & Cross-App Interoperability
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 In ATProto, **Lexicons** are public, machine-readable JSON schemas (identified by reverse-domain NSIDs like `org.example.wiki.page`) that define your record types, XRPC queries, and procedures. Unlike an internal SQL table you can alter at midnight, records written to users' PDSes live forever across thousands of independent servers.
 
@@ -47,14 +47,18 @@ Once real users store records matching a Lexicon on their PDS, breaking changes 
 
 ## 3.3 Record Design Best Practices
 
-1. **Choose the right Record Key (`rkey`):**
-   - `tid` (Timestamp Identifier): Best default for posts, notes, annotations, bookmarks—naturally time-ordered and collision-free.
+1. **Choose the right Record Key (`rkey`) & preserve identity across renames:**
+   - `tid` (Timestamp Identifier): Best default for posts, notes, annotations, bookmarks, and editable pages—naturally time-ordered, collision-free, and **stable when titles or slugs change**.
    - `literal:self`: Best for per-account singleton settings or profiles.
-   - `any` (validated slug): Useful for human-readable wikis or named collections, but enforce strict length/character validation in your app.
-2. **Use `strongRef` (`{ uri, cid }`) for verifiable citations:** When referencing another record where immutability matters (annotations, reviews, moderation reports), store both its `at://` URI and content hash (`cid`).
-3. **Always include `createdAt` (ISO-8601 UTC datetime):** Even if your `rkey` is a `tid`, an explicit `createdAt` field makes sorting, imports, and human inspection reliable.
-4. **Use ATProto Blobs for binary media:** Never base64-encode images or audio inside JSON records. Upload via `com.atproto.repo.uploadBlob`, store the resulting `blob` reference (with `accept` MIME allowlist and `maxSize`), and require accessible `alt` text on image fields.
-5. **Avoid unbounded arrays inside a single record:** A record holding 10,000 comments or tags will hit PDS record size limits and cause write conflicts. Model one-to-many links as separate records pointing to the parent `uri` (like `app.bsky.feed.like` points to a post).
+   - `any` (validated slug): Useful for named collections or fixtures, but **never mint a brand-new `at://` URI just because a user renamed a slug or changed a type**. Keep the existing `rkey` immutable and store durable slug-to-URI redirect mappings in your AppView so old bookmarks, backlinks, and external citations never break.
+2. **Validate `maxLength` in UTF-8 bytes—not JavaScript UTF-16 `.length`:**
+   - ATProto Lexicon `maxLength` constraints are enforced in **UTF-8 bytes**, while JavaScript `string.length` counts UTF-16 code units. A 40,000-character CJK or emoji-rich document has `.length === 40_000` yet exceeds a `120_000`-byte Lexicon limit!
+   - Always measure string limits with `new TextEncoder().encode(str).byteLength` identically across client forms, AppView validators, and bulk importers. **Never silently truncate** oversized payloads—fail cleanly with exact byte diagnostics or use an explicit blob-backed overflow design.
+3. **Use `strongRef` (`{ uri, cid }`) for verifiable citations:** When referencing another record where immutability matters (annotations, reviews, moderation reports), store both its `at://` URI and content hash (`cid`).
+4. **Always include `createdAt` (ISO-8601 UTC datetime):** Even if your `rkey` is a `tid`, an explicit `createdAt` field makes sorting, imports, and human inspection reliable.
+5. **Use ATProto Blobs for binary media:** Never base64-encode images or audio inside JSON records. Upload via `com.atproto.repo.uploadBlob`, store the resulting `blob` reference (with `accept` MIME allowlist and `maxSize`), and require accessible `alt` text on image fields.
+6. **Avoid unbounded arrays inside a single record:** A record holding 10,000 comments or tags will hit PDS record size limits and cause write conflicts. Model one-to-many links as separate records pointing to the parent `uri` (like `app.bsky.feed.like` points to a post).
+7. **Require explicit owner-authored bindings for cross-repository shorthand links:** If your app lets users write shorthand references to another user's collection or workspace (e.g., `[[alias/item]]`), **never** resolve the alias by scanning global slugs by recency—that allows anyone on the network to hijack a popular alias. Store an explicit owner-authored binding/mount record mapping `alias → targetWorkspaceUri` (with optional pinned `cid` for drift detection) and check target visibility/blocks before resolving.
 
 ---
 

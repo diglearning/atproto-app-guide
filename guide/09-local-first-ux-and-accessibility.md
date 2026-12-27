@@ -1,6 +1,6 @@
 # Chapter 9: Local-First UX, Offline Sync, Dev PDS Testing & Accessibility
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Great ATProto architecture is invisible to end users. Everyday visitors do not care about DIDs, Lexicons, CAR files, or Jetstream cursors—they care that the app loads instantly, works on flaky Wi-Fi, doesn't lose their writing, works with a keyboard and screen reader, and makes signing in painless.
 
@@ -51,20 +51,33 @@ Never run automated integration tests or prototype experiments against real publ
 1. **Run a Local Dev PDS** (either the official `@atproto/pds` in Docker or a lightweight local mock PDS implementing `com.atproto.repo.*`, `com.atproto.server.*`, OAuth loopback, and a local WebSocket event stream on `http://127.0.0.1:2583`).
 2. **Bind Everything to `127.0.0.1`:** Follow RFC 8252 loopback rules consistently across your Dev PDS (`127.0.0.1:2583`), AppView (`127.0.0.1:3001`), and frontend (`127.0.0.1:5173`).
 3. **Seed Realistic Test Fixtures:** Include a one-command seed script that creates 2–3 local test accounts (owner, contributor, blocked user), sample records across every Lexicon type, and edge cases (long Unicode text, missing optional fields, deleted records).
-4. **Automated Smoke & E2E Tests:** Test full round-trips—OAuth sign-in → PDS write → firehose ingestion → AppView search → mutual-block enforcement—entirely offline in CI without touching external networks.
+### 4. Automated Verification Pyramid (Unit, Contract, Performance & Live Browser)
+Combine fast deterministic tests with real-browser checks so protocol, security, and accessibility regressions cannot slip in:
+- **Offline Multi-Actor E2E Acceptance Suite:** Test full round-trips—OAuth/session auth → conditional `swapRecord` PDS write → firehose ingestion → AppView search → cross-repo binding resolution → mutual-block & private-isolation enforcement—entirely offline in CI with zero external network or paid AI calls.
+- **Role/Mode Contract Matrix:** Test your real HTTP handler and MCP transports across every role (`anonymous`, `reader`, `propose-agent`, `member`, `owner`, `moderator`) verifying hidden tools, `403`/`409` status codes, and zero unintended PDS mutations.
+- **Query Plan & Bundle Budgets:** Assert `EXPLAIN QUERY PLAN` uses indexes on core queries, keep heavy optional UI bundles (rich code editors, diagram renderers, client-side WASM/TTS, admin panels) lazily code-split via dynamic `import()` so initial reader pages stay lightweight and zero-account friendly, and run a repeatable local benchmark + `VACUUM INTO` backup/restore integrity drill.
+- **Live Browser Accessibility & Keyboard Audit:** Automated unit tests alone cannot catch Shadow-DOM focus drops or collapsed-`<details>` focus-trap escapes. Periodically run a real keyboard-only (`Tab`, `Shift+Tab`, `Enter`, `Arrow` keys, `Escape`) and Accessibility Tree audit in Chrome/Firefox/Safari (or via Chrome DevTools MCP) alongside manual screen-reader checks (NVDA, VoiceOver, Orca).
 
 ---
 
-## 9.4 Accessibility Standards (WCAG 2.2 AA)
+## 9.4 Accessibility Standards (WCAG 2.2 AA) & Real-Browser Pitfalls
 
-Accessible web apps are faster, clearer, and legally compliant for schools, universities, and public institutions. Build WCAG 2.2 AA habits into your component library from the start:
+Accessible web apps are faster, clearer, and legally compliant for schools, universities, and public institutions. Build WCAG 2.2 AA habits into your component library from the start—and watch closely for **Shadow-DOM and Web Component pitfalls** that often pass static audits yet break for real keyboard and screen-reader users:
 
-- **Color Contrast & Curated Themes:** Guarantee ≥ **4.5:1** contrast for body text and ≥ **3:1** for large text and UI controls across both Light and Dark modes (plus optional high-contrast / dyslexic-friendly font settings).
-- **Full Keyboard Navigation:** Every modal, dropdown, command palette, sidebar toggle, and editor toolbar must be operable via `Tab`, `Shift+Tab`, `Enter`, `Space`, and `Escape`—with visible `:focus-visible` rings and proper focus trapping/restoration.
-- **Semantic Landmarks & Headings:** Use `<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`, a "Skip to main content" link, and one logical `<h1>`–`<h4>` outline per page.
-- **Mandatory Image Alt Text:** Require meaningful `alt` text (or an explicit *"Decorative image"* checkbox) in upload forms and Lexicon image embeds; optionally offer local or gateway AI alt-text drafts that the author reviews.
-- **Live Regions for Async States:** Announce offline sync status, save confirmations, search result counts, and validation errors via `aria-live="polite"` (or `"assertive"` for urgent errors).
-- **Timezone-Safe Dates:** Store timestamps in ISO-8601 UTC on the PDS, format date-only fields (`YYYY-MM-DD`) without timezone shifting (so `"2026-12-24"` doesn't render as Dec 23 or Dec 25 in different time zones), and format full timestamps in the viewer's locale.
+- **Color Contrast & Curated Themes:** Guarantee ≥ **4.5:1** contrast for body text and ≥ **3:1** for large text and UI controls across both Light and Dark modes (plus optional high-contrast / dyslexic-friendly font settings), and verify every theme programmatically in unit tests.
+- **Skip Links Across Shadow DOM & No-JS SSR:**
+  - Provide a visually-hidden-until-focused `"Skip to main content"` link on **both** the SPA and no-JS SSR HTML pages targeting `<main id="main-content" tabindex="-1">`.
+  - **Shadow-DOM pitfall:** Native `<a href="#main-content">` hash navigation frequently fails to move focus across ShadowRoot boundaries! Attach both `click` and `keydown` (`Enter`/`Space`) handlers that call `e.preventDefault()`, resolve `#main-content` inside the ShadowRoot, and call `main.focus()` + `main.scrollIntoView()`.
+- **Airtight Modal Focus Management (`role="dialog" aria-modal="true"`):**
+  - Move focus inside the dialog on open, trap both forward `Tab` and reverse `Shift+Tab` strictly inside the modal, dismiss on `Escape`, give every icon-only close button an explicit `aria-label` (wrapping `"✕"` in `<span aria-hidden="true">`), and ensure `aria-labelledby` points to an `id` inside the same ShadowRoot.
+  - **Collapsed `<details>` trap pitfall:** Descendants inside a closed `<details:not([open])>` still appear in `querySelectorAll('input, button')` with non-`none` computed `display`! Filter out descendants of closed `<details>` (except the direct `<summary>`) and zero-bounding-box elements when computing the first/last focusable element—otherwise forward `Tab` escapes behind the modal backdrop.
+  - **Lazy-unmounted modal & transient-trigger focus-restore pitfall:** If a modal is conditionally unmounted on close (rather than toggled via `open=false`), call `restoreFocus()` from `disconnectedCallback()`. If the triggering control (such as a dropdown `menuitem`) unmounted before the modal closed, fall back to the persistent menu trigger button (or `<main>`) so focus never drops to `document.body`.
+- **WAI-ARIA Combobox & Tablist Patterns:**
+  - **Command palettes / typeahead search:** When focus stays in the search `<input>` while `ArrowDown`/`ArrowUp` highlights results, put `role="combobox"`, `aria-autocomplete="list"`, `aria-expanded="true"`, `aria-controls="<listbox-id>"`, and dynamic `aria-activedescendant="<active-option-id>"` on the `<input>` so screen readers announce each result change.
+  - **Tabs (`role="tablist"` / `role="tab"`):** Support `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard switching, apply **roving `tabindex`** (`0` on the active tab, `-1` on inactive tabs so Tab exits the tablist cleanly), and wrap tab content in `role="tabpanel"`.
+- **Never Suppress Focus Rings Without a Replacement:** Avoid bare `outline: none` on inputs or links; always pair borderless inputs with a `:focus-within` / `:focus-visible` ring and include `a:focus-visible` on prose and inline links.
+- **Mandatory Image Alt Text & Decorative Emoji Hygiene:** Require meaningful `alt` text (or an explicit *"Decorative image"* option) in upload forms and Lexicon image embeds; wrap decorative button emojis in `<span aria-hidden="true">` so screen readers announce clean action names.
+- **Live Regions & Timezone-Safe Dates:** Announce offline sync status, save confirmations, search result counts, and validation errors via `aria-live="polite"` (or `"assertive"` for urgent errors). Store timestamps in ISO-8601 UTC on the PDS, format date-only fields (`YYYY-MM-DD`) without timezone shifting, and format full timestamps in the viewer's locale.
 
 ---
 

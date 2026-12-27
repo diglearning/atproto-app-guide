@@ -1,6 +1,6 @@
 # Chapter 4: AppViews, Firehose Ingestion, Backfill & Standard XRPC
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 If you choose Tier 3 or Tier 4 (a custom AppView), your server's core job is turning decentralized PDS mutations into a fast, consistent, queryable index—and exposing standard XRPC endpoints so other clients and tools can query it too.
 
@@ -24,10 +24,10 @@ If you choose Tier 3 or Tier 4 (a custom AppView), your server's core job is tur
 
 A toy WebSocket listener works on your laptop and silently corrupts data in production. Implement these four patterns from the start:
 
-### 1. Persistent Resumable Cursors (`time_us`)
-- Persist the latest processed `time_us` (microsecond Unix timestamp) to your database periodically (e.g., every 2 seconds or every N events) and cleanly on `SIGTERM`.
+### 1. Persistent Contiguous Cursors (`time_us`)
+- Persist the latest **contiguously committed** `time_us` (microsecond Unix timestamp) to your database periodically (e.g., every 2 seconds or every N events) and cleanly on `SIGTERM`. When processing events concurrently across different DIDs, never advance the saved cursor past an older in-flight event that has not yet committed—otherwise a crash silently skips that event on restart.
 - On reconnect, pass `?cursor=<last_time_us - 5_000_000>` (a 5-second overlap window) to avoid dropping events at restart boundaries.
-- Make every upsert/delete handler **strictly idempotent** (`INSERT ... ON CONFLICT DO UPDATE` / `DELETE WHERE uri = ?`) so replayed events are harmless.
+- Make every upsert/delete handler **strictly idempotent** (`INSERT ... ON CONFLICT DO UPDATE` / `DELETE WHERE uri = ?`) and share **one pure record-to-row projection function** across live upserts, firehose ingestion, and bulk importers (using `COALESCE(excluded.cid, existing.cid)` so metadata re-projections never erase a confirmed PDS CID).
 
 ### 2. Per-DID Event Ordering (`PerDidEventQueue`)
 - Never fire concurrent `async` database writes for the same `did`! If a user creates and immediately updates or deletes a record within milliseconds, parallel handlers can apply the `create` *after* the `delete`, leaving zombie rows.
@@ -49,17 +49,37 @@ Legacy `#tombstone` and `#migrate` firehose events are **deprecated**. Your inge
 
 ---
 
-## 4.3 Read-Your-Own-Writes Consistency
+## 4.3 Confirmed PDS-First Publication & Read-Your-Own-Writes Consistency
 
-Even with Jetstream's low latency (~100–500 ms), if a user saves an edit and your UI immediately reloads from the AppView, the firehose event might not have landed yet.
+Even with Jetstream's low latency (~100–500 ms), if a user saves an edit and your UI immediately reloads from the AppView, the firehose event might not have landed yet. At the same time, writing to the AppView *before* the PDS confirms the mutation risks phantom records that never existed on the network.
 
-Solve this cleanly with **optimistic local indexing**:
-- When your BFF/AppView proxies or observes a user's PDS write (returning `{ uri, cid }`), immediately upsert that record into your local AppView DB (and return it to the client).
-- When the identical event arrives via Jetstream 200 ms later, your idempotent upsert sees the same `cid` and updates cleanly without duplicate entries.
+Use a **confirmed PDS-first publication protocol**:
+1. **Write to the PDS first with `swapRecord` preconditions:** Pass `swapRecord: null` on create (fails if the key already exists) and `swapRecord: expectedCid` on update/delete so concurrent edits across devices or tabs fail cleanly with `InvalidSwap` instead of silently clobbering.
+2. **Project into the AppView only after PDS confirmation:** Once the PDS returns `{ uri, cid }`, immediately run your shared idempotent projection into the AppView DB and return `{ uri, cid }` to the client for instant read-your-own-writes UX.
+3. **Converge idempotently on firehose arrival:** When the identical commit arrives via Jetstream 200 ms later, the firehose acts as the authoritative convergence layer—confirming the CID and propagating deletes cleanly across all derived tables (nodes, edges, routes, secondary indexes).
 
 ---
 
-## 4.4 Exposing Standard `/xrpc/*` Endpoints & `/.well-known/did.json`
+## 4.4 Bounded SQLite Queries & Reversible Bulk Migrations
+
+Two common production failure modes appear as soon as an AppView grows beyond a few hundred records:
+
+### 1. Keep Graph & Search Queries Strictly Bounded
+Never call `listAllRecords()` or scan every edge in a workspace inside a query endpoint—even if the API response only returns 10–15 items:
+- **Validate query bounds before SQLite:** Parse `depth`, `limit`, `maxNodes`, `maxBytes`, and seed counts as finite integers within hard bounds and return `400` on invalid inputs.
+- **Cover neighbor lookups with indexes & assert `EXPLAIN QUERY PLAN` in CI:** Add composite indexes for `(workspace_uri, target_slug)`, `(source_uri, relation)`, and `(target_uri, relation)`, and verify in automated tests that `EXPLAIN QUERY PLAN` reports `USING INDEX` (zero full-table `SCAN`).
+- **Bound traversal & response bytes:** Use indexed frontier BFS with per-node fan-out caps, global visit budgets, and strict UTF-8 serialized byte budgets. Return explicit `no_match` or `budget_exceeded` states instead of silently falling back to unrelated recent items or stripping caveats to fit a budget.
+
+### 2. Manifest-Driven, Reversible Corpus Migrations
+When importing an existing static site, wiki, or archive into ATProto records:
+- **Default to `--target dry-run`:** Require explicit `--did`, `--pds`, and environment-sourced credentials (never CLI `--password` flags) for live writes. Emit a versioned migration manifest containing a canonical `planDigest`, mutually exclusive input accounting (`inputs = mapped + redirects + deferred + failed`), collision checks (case/Unicode NFC/generated routes), and a redacted public route map.
+- **Scope partial updates safely:** On partial or `--limit` runs, replace derived edges/links **only** for the imported `source_uri` rows—never clear workspace-wide edges—and never infer deletion from an absent file or partial run.
+- **Use destination-reconciled atomic checkpoints:** Scope sync state files to `(did, service, workspaceUri, dataset)`, write checkpoints via temp-file-then-rename, reconcile actual remote records before retrying after a crash or lost acknowledgment, and halt safely on remote CID conflicts or corrupt state files.
+- **Watch real-world corpus quirks:** Real Markdown archives often contain UTF-8 BOMs (`\uFEFF`) or leading blank lines before `---` YAML frontmatter; test your parser on full corpora in dry-run mode before touching a live PDS.
+
+---
+
+## 4.5 Exposing Standard `/xrpc/*` Endpoints & `/.well-known/did.json`
 
 Don't trap your AppView behind undocumented custom `/api/*` REST routes alone. Exposing standard XRPC endpoints makes your app a first-class ATProto citizen:
 
@@ -85,7 +105,7 @@ With `did.json` in place, any ATProto client can send `atproto-proxy: did:web:ap
 
 ---
 
-## 4.5 Multi-Instance & Federation Hygiene
+## 4.6 Multi-Instance & Federation Hygiene
 
 Because your app is open source, other communities will deploy their own instances using the **same Lexicons**. Design for a healthy multi-instance ecosystem:
 - **Indexing Mode Config:** Give operators a simple config switch:

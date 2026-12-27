@@ -1,6 +1,6 @@
 # Chapter 8: Security, Anti-Abuse, Low-Burnout Moderation & Governance
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 In an open federated network like ATProto, **anyone on the internet can publish records matching your Lexicons** and trigger your firehose ingestor. And as the **2026 IFTAS Social Web Operations Report** underscores, the #1 reason open-source community admins burn out isn't server hardware—it's unstructured moderation load, spam waves, and missing safety defaults.
 
@@ -26,6 +26,17 @@ Whenever your server fetches a user-supplied URL (link previews, RSS feeds, `did
 - Allow only `https://` (or `http://` only in local dev).
 - Resolve DNS **before** connecting and reject loopback (`127.0.0.0/8`, `::1`), RFC 1918 private networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`), link-local / cloud metadata IPs (`169.254.169.254`, `fe80::/10`), and carrier-grade NAT (`100.64.0.0/10`).
 - Re-validate every HTTP redirect target against the same IP blocklist, cap redirect hops (max 3), and enforce strict response byte limits and timeouts (e.g., 5–10 seconds, max 2 MB).
+
+### 4. Unified Server-Derived Authorization Policy
+Never accept an actor's `did`, role, or workspace permission from a JSON request body or client header in production!
+- Derive the caller principal strictly from a verified server session cookie, ATProto Service Auth JWT, or origin-scoped agent token.
+- Enforce **one shared authorization policy module** across REST routes, XRPC endpoints, remote MCP, and local MCP so no secondary endpoint accidentally bypasses owner checks, panic locks, or proposal-only caps.
+- Never fall back to hardcoded development tokens (like `dev-agent-token`) outside explicit local development environments.
+
+### 5. Safe Bounded Parsing of Embedded Structured Blocks & Portable Exports
+If your app supports structured metadata blocks inside Markdown (such as fenced YAML/JSON blocks) or portable file exchange packages:
+- **Guard structured parsers against DoS & injection:** Enforce strict byte limits (e.g., 32 KiB per block), nesting depth limits, and item caps; disable YAML aliases/anchors (`maxAliasCount: 0`) to block Billion Laughs expansion; reject merge keys (`<<`), duplicate keys, and prototype-pollution keys (`__proto__`, `constructor`, `prototype`); and preserve quoted numeric strings verbatim so decimals/identifiers never drift.
+- **Use allowlist serialization & checksum verification on portable exports:** When generating public or audience-filtered exports (e.g., stripping private instructor notes or internal keys), build from an explicit allowlist of safe fields rather than a denylist, run an automated leakage audit (checking for private workspace IDs, raw AT-URIs, HTML comments, hidden CSS, or forbidden tokens), attach per-file SHA-256 checksums, and reject path traversal (`../`), duplicate filenames, unknown major schema versions, and active HTML/script payloads on import.
 
 ---
 

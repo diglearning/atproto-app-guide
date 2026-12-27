@@ -1,6 +1,6 @@
 # Chapter 10: Hosting, DevOps, Observability, Backups & Release Engineering
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Running an open-source ATProto app shouldn't require a full-time SRE team or lock you into an expensive cloud bill. This chapter outlines portable hosting recipes, verified Late 2026 Cloudflare/VPS economics, bulletproof backups, low-noise monitoring, incident response, and disciplined release engineering.
 

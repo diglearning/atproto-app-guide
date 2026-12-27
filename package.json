@@ -1,6 +1,6 @@
 {
   "name": "@diglearning/atproto-app-guide",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Public-domain best-practices handbook and AI agent skill for designing, building, auditing, securing, and operating AT Protocol web applications.",
@@ -10,7 +10,7 @@
     "url": "https://github.com/diglearning/atproto-app-guide.git"
   },
   "guideMetadata": {
-    "lastUpdated": "2026-12-26",
+    "lastUpdated": "2026-12-27",
     "specSnapshot": "Late 2026",
     "editor": {
       "name": "Doug Holton",

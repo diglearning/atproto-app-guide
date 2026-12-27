@@ -1,6 +1,6 @@
 # Chapter 2: Identity, OAuth 2.1, Sessions & Cross-Subdomain SSO
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Identity is the foundation of AT Protocol's portability. Getting handles, DIDs, and OAuth 2.1 right from day one prevents painful database migrations and security incidents later.
 

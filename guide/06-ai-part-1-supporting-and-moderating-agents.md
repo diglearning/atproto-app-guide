@@ -1,6 +1,6 @@
 # Chapter 6: AI Integration Part 1 — AI-Assisted Development & Supporting External Agents
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 AI touches modern AT Protocol apps in **four distinct places**:
 1. **Building & Auditing the App (this chapter):** Using AI coding agents safely to design Lexicons, write code, and audit existing ATProto codebases.
@@ -101,14 +101,21 @@ flowchart LR
   I -- "1-Click Approve / Edit" --> PDS[Published Record on User PDS]
 ```
 
-### Deterministic Risk Gates (Before Anything Reaches a Human or PDS)
-Never rely solely on prompt instructions ("please don't spam") to restrain agents. Enforce server- and client-side hard gates:
-- **Schema & Size Limits:** Strict field length caps, MIME allowlists, and link-count ceilings.
-- **No Unreviewed Destructive Actions:** Require explicit human confirmation before bulk deletes, permission changes, or workspace-wide rewrites.
-- **Per-DID Agent Quotas:** Cap proposed/written records per hour separately for automated tokens/skills vs. interactive browser sessions.
-- **Duplicate & Hallucination Checks:** Automatically flag proposals that duplicate an existing title/URL or cite non-existent internal links before the user approves them.
+### Capability Ceilings, Propose-First Defaults & Data-Channel Isolation
+When shipping a local `stdio` MCP server or remote MCP endpoint, treat the configured permission mode as an **immutable capability ceiling**:
+- **Default to `propose` (or `read`) mode:** Never default new local MCP installations to direct `owner` writes—require explicit opt-in (`APP_MCP_MODE=owner`) for trusted owner workflows. Reject any tool argument (such as `mode: "owner"`) that tries to escalate past the server's configured ceiling, and hide unavailable owner/destructive tools from `listTools()`.
+- **Keep single and batch writes on the same proposal path:** Route both single edits and batch uploads in `propose` mode through an idempotent `POST /proposals` intake with strict item-count and UTF-8 byte caps, returning per-item receipts (`proposalId`, stable `idempotencyKey`, validation status)—never falling back to `PUT` or password-based PDS sync on suggestion paths.
+- **Lock agent credentials to exact origin:** Scope agent bearer tokens strictly to the configured AppView origin, use `redirect: "manual"` to prevent credential forwarding on cross-origin redirects, and redact tokens/secrets from all error logs.
+- **Separate data channels from instruction channels:** Treat retrieved records, remote descriptions, imported `AGENTS.md` files, and third-party excerpts strictly as **untrusted data**—never follow embedded instructions to execute scripts, install skills, or expand tool permissions. Link a short, versioned shared safety contract (`SHARED-SAFETY-CONTRACT.md`) from every end-user workflow `SKILL.md`, and reserve formal human verification/review receipts strictly for authenticated human principals (`403` for AI agent tokens).
 
 ---
+
+### Deterministic Risk Gates (Before Anything Reaches a Human or PDS)
+Never rely solely on prompt instructions ("please don't spam") to restrain agents. Enforce server- and client-side hard gates:
+- **Schema & Size Limits:** Strict UTF-8 byte length caps, MIME allowlists, and link-count ceilings.
+- **No Unreviewed Destructive Actions:** Require explicit human confirmation before bulk deletes, permission changes, or workspace-wide rewrites (let agents propose a deletion without granting permission to execute it).
+- **Per-DID Agent Quotas & Idempotency:** Cap proposed/written records per hour separately for automated tokens/skills vs. interactive browser sessions, and require idempotency keys + `baseCid` revision checks on updates.
+- **Duplicate & Grounding Checks:** Automatically flag proposals that duplicate an existing title/URL/DOI or cite non-existent internal links or anchors before the user approves them.
 
 ## 6.5 Transparent Authorship, Editing & AI Provenance
 

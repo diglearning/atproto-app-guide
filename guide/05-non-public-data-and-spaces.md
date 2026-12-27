@@ -1,6 +1,6 @@
 # Chapter 5: Non-Public Data, Atproto Spaces & Server-Hosted Private Boundaries
 
-> **Version:** `0.2.2` · **Last Updated:** `2026-12-26` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
+> **Version:** `0.3.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Public Beta (Atproto Spaces)`
 
 By default, every standard ATProto repository record is **completely public**—broadcast over relays and archivable by anyone on the internet. Many real-world apps (drafts, private bookmarks, classroom/course spaces, family calendars, personal task lists) genuinely need non-public data.
 
@@ -30,12 +30,16 @@ Spaces introduce three distinct visibility primitives stored directly on the use
 
 ---
 
-## 5.2 Handling Mixed PDS Support (Progressive Capability Detection)
+## 5.2 Gating Native Space Sync on Real Interoperability Proof
 
-Not every user's PDS supports Atproto Spaces yet (many users are on older self-hosted PDS versions or third-party PDS implementations). Design for graceful capability detection:
+Not every user's PDS supports Atproto Spaces yet (many users are on older self-hosted PDS versions or third-party PDS implementations), and client SDKs continue to evolve. **A collection name prefix (e.g., `.space.`), an advertised OAuth scope, or a local dev simulator's mock behavior is NOT proof of server-side non-public isolation on a third-party PDS.**
 
-1. **Probe PDS capabilities on sign-in:** Inspect the user's PDS description (`com.atproto.server.describeServer`) or test space endpoint availability and cache `supportsSpaces: boolean` for the session.
-2. **Never silently fall back to a public collection!** If a user clicks *"Create Private Note"* and their PDS does not support Spaces, **block the write or route it to an explicit private backend**—never write private content into a public PDS collection with a `visibility: "private"` flag (anyone reading the public firehose will still see it!).
+Follow four strict gating rules:
+
+1. **Keep native Space sync disabled by default until certified against a real non-simulator host:** Ship with a distinct, disabled-by-default Space sync adapter. Keep private drafts and personal notes strictly on-device (`device-only`) until you have run a reproducible multi-account integration matrix (Member A, Member B, two Spaces, and a Non-Member) against an isolated, compatible non-simulator Space service and verified zero unique markers leak into public `getRecord`, firehose streams, search, or caches.
+2. **Require resolved Space identity on every operation:** A Space adapter interface should require `{ spaceUri, spaceType, authority, actorDid, grantedScope }` explicitly on every read/list/put/delete call—never inferring a private destination from a visibility boolean on a public record helper.
+3. **Never silently fall back to a public collection!** If native Space sync is disabled, unsupported, or a grant is revoked, keep the record safely on-device (or route to an explicitly configured server-hosted private backend) and transition sync state transparently (`device-only | pending | confirmed | conflict | paused | revoked | failed`) while keeping local recovery intact. Never fall back to generic `com.atproto.repo.putRecord`!
+4. **Enforce owner-scoped browser storage & explicit Write Intents:** Key every IndexedDB draft, marginalia note, and offline sync queue row by `ownerScope` (`did:...` or `device:local`), quarantine legacy unscoped rows on schema upgrade, defer background auto-sync until *after* session restore verifies the active actor, and validate an explicit `WriteIntent` (`destination`, `activeOwnerScope`, `isPrivateContent`) before any write so opening a private draft can never initiate publication or cross-account replay.
 
 ---
 
@@ -60,7 +64,7 @@ If your AppView handles *any* private records (whether via Atproto Spaces or ser
 1. **Zero Public Broadcast:** Private records must NEVER be emitted to public PDS collections, public `/xrpc/*` list endpoints, RSS/Atom feeds, sitemaps, or public webhooks.
 2. **Zero Search Leakage:** Full-text search (`FTS5` / Postgres `tsvector`) must filter by `visibility = 'public' OR space_id IN (<authenticated_user_spaces>)` **inside the SQL query**, never post-filtered after returning snippets or result counts.
 3. **Zero Link/Mention Leakage:** Public backlink panels, activity feeds, and tag counts must exclude references originating from private spaces—otherwise an attacker can infer the existence or title of private items.
-4. **Zero SSR / Cache Leakage:** Set `Cache-Control: private, no-store` on every private API and HTML response so CDNs (like Cloudflare) never cache a private page and serve it to another visitor.
+4. **Zero SSR / Service Worker / CDN Cache Leakage:** Set `Cache-Control: private, no-store` on every private API and HTML response, and explicitly exclude requests carrying `Cookie`, `Authorization`, or `Cache-Control: private` from both browser Service Worker caches (`sw.js`) and CDN edge caches (like Cloudflare Workers) so a cached private view can never be served to another visitor.
 5. **Private Media Proxy:** Images/files attached to private spaces must not live at guessable unauthenticated public URLs; verify session + space membership before streaming bytes.
 6. **Clean Role & Clone Semantics:**
    - Separate fine-grained roles clearly (`owner`, `editor`, `annotator`, `viewer`) and enforce them server-side on every route.
