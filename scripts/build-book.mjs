@@ -327,9 +327,11 @@ const tocItems = chapters
       .slice(0, 6)
       .map((s) => `<li><a href="#${s.id}">${renderInline(s.title)}</a></li>`)
       .join('');
-    return `<li class="toc-chapter"><a href="#${ch.anchor}"><strong>Chapter ${ch.num}</strong> — ${renderInline(
-      ch.title.replace(/^Chapter\s+\d+:\s*/i, '')
-    )}</a>${sub ? `<ul class="toc-sub">${sub}</ul>` : ''}</li>`;
+    const appendixMatch = ch.title.match(/^Appendix\s+([A-Z]):\s*(.*)$/i);
+    const tocLabel = appendixMatch
+      ? `<strong>Appendix ${appendixMatch[1].toUpperCase()}</strong> — ${renderInline(appendixMatch[2])}`
+      : `<strong>Chapter ${ch.num}</strong> — ${renderInline(ch.title.replace(/^Chapter\s+\d+:\s*/i, ''))}`;
+    return `<li class="toc-chapter"><a href="#${ch.anchor}">${tocLabel}</a>${sub ? `<ul class="toc-sub">${sub}</ul>` : ''}</li>`;
   })
   .join('\n');
 

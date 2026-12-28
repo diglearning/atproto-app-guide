@@ -1,8 +1,8 @@
 ---
 name: atproto-web-app-guide
 description: Best-practices architecture, security, Lexicon, AI integration, moderation, and DevOps guide for designing a new AT Protocol (ATProto) web application OR auditing and upgrading an existing ATProto codebase—from static client-only SPAs to full custom AppViews and multi-app suites.
-version: "0.5.0"
-updated: "2026-12-27"
+version: "0.6.0"
+updated: "2026-12-28"
 spec_snapshot: "Late 2026"
 ---
 
@@ -31,6 +31,11 @@ Pick the **lowest-complexity tier** that fits the user's requirements:
    - → **Tier 3: Custom AppView + PWA (\$5–\$15/mo)** (SQLite WAL + FTS5 + Litestream → R2, or Postgres/D1, with Jetstream or Bluesky `Tap` ingestion).
 4. **Building multiple connected apps under one domain/organization?**
    - → **Tier 4: Multi-App Suite** — use **subdomain-per-app** (`app1.example.org`, `app2.example.org`, never subpaths), share one server early, and share signed `HttpOnly` sessions via optional `COOKIE_DOMAIN=.example.org`.
+5. **First check the 4 "Beyond/Alongside ATProto" Triggers ([Appendix A](../../guide/12-appendix-choosing-beyond-atproto.md)):**
+   - **Mandatory cryptographic E2EE?** → Pair or switch to **Matrix**, **Delta Chat/Chatmail**, **Portable Web Spaces (PWS)**, or E2EE CRDTs (**Jazz/Evolu**); never treat ATProto Spaces as E2EE.
+   - **Sub-second multiplayer or long offline sessions?** → Pair ATProto with **Yjs** or **Automerge 3** (or **WebXDC** for zero-internet cohorts).
+   - **Hard institutional server sovereignty & guaranteed GDPR/FERPA deletion?** → Evaluate closed-federation **ActivityPub (Fedify)**, **Matrix**, or strictly perimeter-isolated institutional ATProto PDSes with zero public broadcasting.
+   - **Zero-PII / low-connectivity onboarding or untrusted interactive mini-apps?** → Evaluate **Delta Chat / Chatmail + WebXDC**.
 
 Before writing implementation code on a new app, produce a short spec covering: Architecture Tier, Lexicons & Shared-Schema Interop, OAuth Scopes, Privacy Model, AI Strategy (if any), and Deployment/Backup Plan.
 
@@ -95,3 +100,4 @@ If working inside the full `atproto-app-guide` repository, read the exact chapte
 | Offline PWAs & Tauri/Capacitor without local servers, Yjs/Automerge/Loro CRDT sync on PDS, local Dev PDS testing, WCAG 2.2 AA, onboarding | `guide/09-local-first-ux-and-accessibility.md` |
 | Cloudflare/VPS/Docker hosting, backups, migrations, `/health`, lockdown, releases, and self-hosting a PDS (Tranquil/Cocoon/Reference, domains, liability) | `guide/10-hosting-devops-backups-and-releases.md` |
 | Stateless multi-lens cross-model adversarial pre-launch audits, copy-pasteable prompts & exploit regression tests | `guide/11-adversarial-prelaunch-reviews.md` |
+| Comparing ATProto vs. Solid, PWS, ActivityPub/Fedify, Nostr, Delta Chat/WebXDC, Matrix, Yjs/Automerge; FERPA/COPPA/GDPR; polyglot & AI trade-offs | `guide/12-appendix-choosing-beyond-atproto.md` |

@@ -7,6 +7,13 @@ This project uses [Semantic Versioning](https://semver.org/) for handbook editio
 - **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
 - **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
 
+## [0.6.0] - 2026-12-28
+
+### Added
+- **Appendix A: Choosing Beyond (and Alongside) AT Protocol (`guide/12-appendix-choosing-beyond-atproto.md`):** Comprehensive comparative evaluation of ATProto (late-2026 baseline including Sync v1.1, Tap, Jetstream v2 `dict-zstd`, and Dec 1, 2026 Spaces Public Beta + its 4 structural boundaries) against seven open-source decentralized web stacks: **Solid Pods**, **Portable Web Spaces (PWS v0.5)**, **ActivityPub & Fedify**, **Nostr (+ NIP-17/29/54 + Blossom + Buzz)**, **Delta Chat / Chatmail + WebXDC**, **Matrix**, and **Local-First CRDTs (Yjs, Automerge 3, Jazz, Evolu) & Pure P2P (Holepunch/Pear, IPFS/OrbitDB)**.
+- **Regulatory, Polyglot & AI Platform Trade-Offs (Appendix A):** Added an 8-stack architectural matrix, infrastructure scaling economics, a regulated-domain compliance matrix (FERPA, COPPA 2025 amendments, CIPA, GDPR Art. 17 + 3 erasure patterns, EU AI Act Annex III), three multi-backend/polyglot patterns (External Bridges, Dual-Native Adapters, Polyglot Suites), AI coding ergonomics & three-tier privacy-preserving AI deployment guidance, six blueprint architectures, a "Stick, Switch, or Combine" decision table, and a practical 4-trigger rule of thumb.
+- **Book Compiler & Skill Sync:** Updated `scripts/build-book.mjs` to format Appendix TOC headings cleanly, bumped `scripts/validate.mjs` to validate 12 chapters (11 core chapters + Appendix A), and synced `skills/atproto-web-app-guide/SKILL.md`, `skills/atproto-adversarial-review/SKILL.md`, and `references/quick-checklists.md` with the 4-trigger "beyond/alongside ATProto" decision check.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added

@@ -1,6 +1,6 @@
 # AT Protocol Web Application Guide
 
-> **Guide Version:** `0.5.0` · **Last Updated:** `2026-12-27` · **ATProto Ecosystem Snapshot:** `Late 2026` · **Editor:** [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · **License:** [CC0 1.0 Public Domain](LICENSE)
+> **Guide Version:** `0.6.0` · **Last Updated:** `2026-12-28` · **ATProto Ecosystem Snapshot:** `Late 2026` · **Editor:** [Doug Holton](https://bsky.app/profile/edtechdev.bsky.social) (`@edtechdev.bsky.social`) · **License:** [CC0 1.0 Public Domain](LICENSE)
 
 A practical, vendor-neutral engineering handbook—and installable AI Agent Skill—for designing, building, auditing, securing, and operating open-source **AT Protocol (ATProto)** web applications.
 
@@ -10,10 +10,10 @@ Whether you are starting from a blank folder (from a \$0 static SPA to a multi-a
 
 | Format | Direct Link | Best For |
 | :--- | :--- | :--- |
-| **PDF (`v0.5.0`)** | [**Download Complete PDF** (`atproto-web-app-guide-v0.5.0.pdf`)](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.pdf) | Printing, offline reading, tablets, and sharing |
-| **Single-File HTML (`v0.5.0`)** | [**Download Standalone HTML** (`atproto-web-app-guide-v0.5.0.html`)](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.html) | Offline browser reading with instant `Ctrl+F` search across all 11 chapters |
+| **PDF (`v0.6.0`)** | [**Download Complete PDF** (`atproto-web-app-guide-v0.6.0.pdf`)](https://github.com/diglearning/atproto-app-guide/releases/download/v0.6.0/atproto-web-app-guide-v0.6.0.pdf) | Printing, offline reading, tablets, and sharing |
+| **Single-File HTML (`v0.6.0`)** | [**Download Standalone HTML** (`atproto-web-app-guide-v0.6.0.html`)](https://github.com/diglearning/atproto-app-guide/releases/download/v0.6.0/atproto-web-app-guide-v0.6.0.html) | Offline browser reading with instant `Ctrl+F` search across all 11 chapters + Appendix A |
 | **Markdown (GitHub)** | [**Browse All Chapters (`guide/`)**](guide/) · [**Start at Chapter 1**](guide/01-architecture-tiers-and-costs.md) · [Table of Contents](#table-of-contents) | Reading directly on GitHub, deep-linking sections, or feeding into AI agents |
-| **GitHub Releases** | [**Latest Release (`v0.5.0`)**](https://github.com/diglearning/atproto-app-guide/releases/latest) | Release notes, SHA-256 digests, and archive downloads |
+| **GitHub Releases** | [**Latest Release (`v0.6.0`)**](https://github.com/diglearning/atproto-app-guide/releases/latest) | Release notes, SHA-256 digests, and archive downloads |
 
 ---
 
@@ -77,6 +77,7 @@ Start here to choose the simplest tier that satisfies your requirements:
 | **09** | [Local-First UX, CRDTs & Accessibility](guide/09-local-first-ux-and-accessibility.md) | Offline PWAs & Tauri/Capacitor without local servers, Yjs vs. Automerge vs. Loro CRDT sync on PDS, isolated local Dev PDS (`127.0.0.1` + Spaces simulator), WCAG 2.2 AA, jargon-free onboarding |
 | **10** | [Hosting, Self-Hosted PDS & Releases](guide/10-hosting-devops-backups-and-releases.md) | Portable hosting & 2026 Cloudflare/VPS pricing, atomic backups & immutable migrations, `/health`, lockdown, 4-gate releases, and running a self-hosted PDS (Reference/Tranquil/Cocoon, domain isolation, DMCA/CSAM/GDPR/FERPA liability) |
 | **11** | [Adversarial Pre-Launch Reviews](guide/11-adversarial-prelaunch-reviews.md) | Stateless multi-lens cross-model ("Goldfish") audits across Lexicon freeze, AuthN/AuthZ, XSS/SSRF/OAuth & ops, P0/P1/P2 proof standards, copy-pasteable prompts & exploit regression tests |
+| **App. A** | [Choosing Beyond (and Alongside) AT Protocol](guide/12-appendix-choosing-beyond-atproto.md) | Comparing ATProto against Solid Pods, Portable Web Spaces (PWS), ActivityPub/Fedify, Nostr, Delta Chat/Chatmail + WebXDC, Matrix, and Local-First CRDTs (Yjs/Automerge 3) across cost, FERPA/COPPA/GDPR, polyglot architectures, AI ergonomics & 4-trigger decision guide |
 
 ---
 
@@ -86,7 +87,7 @@ This repository ships two installable, progressive-disclosure **Agent Skills**:
 - [`skills/atproto-web-app-guide/SKILL.md`](skills/atproto-web-app-guide/SKILL.md) (with [`references/quick-checklists.md`](skills/atproto-web-app-guide/references/quick-checklists.md)) — greenfield architecture design (Track A) and general existing-app gap analysis (Track B).
 - [`skills/atproto-adversarial-review/SKILL.md`](skills/atproto-adversarial-review/SKILL.md) — deep, read-only, stateless multi-lens pre-launch red-team audits covering Lexicon v1 freeze traps, AuthN/AuthZ, private/unlisted leaks, HTML5 XSS/CSP, connect-time SSRF/CID blobs, and migration safety.
 
-Rather than flooding an agent's context window with all 11 chapters at once, each skill provides compact decision trees, non-negotiable ATProto guardrails, and pointers to load only the chapter(s) relevant to the current task.
+Rather than flooding an agent's context window with all 11 chapters and Appendix A at once, each skill provides compact decision trees, non-negotiable ATProto guardrails, and pointers to load only the chapter(s) relevant to the current task.
 
 ### Install the Skill
 
@@ -109,9 +110,9 @@ Or copy `skills/atproto-web-app-guide/` into your repository's `.agents/skills/`
 
 ## PDF & Offline Editions
 
-- **Latest Release ([`v0.5.0`](https://github.com/diglearning/atproto-app-guide/releases/latest)):** Every tagged release automatically compiles and attaches:
-  - [**`atproto-web-app-guide-v0.5.0.pdf`**](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.pdf) — print-formatted complete handbook with cover metadata, table of contents, how-to-use intro, and page numbers.
-  - [**`atproto-web-app-guide-v0.5.0.html`**](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.html) — single-file offline-readable HTML edition.
+- **Latest Release ([`v0.6.0`](https://github.com/diglearning/atproto-app-guide/releases/latest)):** Every tagged release automatically compiles and attaches:
+  - [**`atproto-web-app-guide-v0.6.0.pdf`**](https://github.com/diglearning/atproto-app-guide/releases/download/v0.6.0/atproto-web-app-guide-v0.6.0.pdf) — print-formatted complete handbook with cover metadata, table of contents, how-to-use intro, and page numbers.
+  - [**`atproto-web-app-guide-v0.6.0.html`**](https://github.com/diglearning/atproto-app-guide/releases/download/v0.6.0/atproto-web-app-guide-v0.6.0.html) — single-file offline-readable HTML edition.
   - [**Markdown source (`guide/`)**](guide/) — individual chapters for direct browsing or AI agent consumption.
 - **Build Locally (Node.js 20+, zero npm install required):**
   ```bash

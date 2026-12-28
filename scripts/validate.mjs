@@ -99,7 +99,7 @@ for (const skillRel of [
   }
 }
 
-// 4. Validate all 11 chapters
+// 4. Validate all 12 chapters (11 core chapters + Appendix A)
 const guideDir = path.join(rootDir, 'guide');
 if (!fs.existsSync(guideDir)) {
   fail('Missing guide/ directory.');
@@ -109,8 +109,8 @@ if (!fs.existsSync(guideDir)) {
     .filter((f) => /^\d{2}-.*\.md$/.test(f))
     .sort();
 
-  if (chapters.length !== 11) {
-    fail(`Expected 11 numbered chapters in guide/, found ${chapters.length}.`);
+  if (chapters.length !== 12) {
+    fail(`Expected 12 numbered chapters in guide/ (11 core chapters + Appendix A), found ${chapters.length}.`);
   }
 
   for (let i = 0; i < chapters.length; i++) {

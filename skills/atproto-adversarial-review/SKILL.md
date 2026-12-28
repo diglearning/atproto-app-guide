@@ -1,8 +1,8 @@
 ---
 name: atproto-adversarial-review
 description: Run a structured, read-only, stateless multi-lens adversarial pre-launch audit on any AT Protocol web application covering Lexicon v1 freeze rules, AuthN/AuthZ, private/Space isolation, XSS/CSP, SSRF/blob proxies, XRPC/MCP, browser OAuth, and DB migration safety.
-version: "0.5.0"
-updated: "2026-12-27"
+version: "0.6.0"
+updated: "2026-12-28"
 spec_snapshot: "Late 2026"
 ---
 

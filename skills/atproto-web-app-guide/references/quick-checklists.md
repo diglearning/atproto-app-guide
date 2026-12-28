@@ -1,6 +1,6 @@
 # ATProto Web App Quick Checklists & Existing-App Audit Rubric
 
-> **Version:** `0.5.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026`
+> **Version:** `0.6.0` · **Last Updated:** `2026-12-28` · **ATProto Snapshot:** `Late 2026`
 
 Compact verification checklists and a severity-scored Existing-App Audit Rubric usable even when this skill is installed standalone without the full `guide/` chapters.
 
@@ -76,3 +76,8 @@ When auditing an existing ATProto repository, classify each gap into one of thre
 - [ ] **AI Moderation Triage (if enabled):** Untrusted user content isolated from system instructions (prompt-injection resistant), structured JSON triage output only, daily spend caps, and **never auto-banning humans without review**.
 - [ ] Offline IndexedDB sync queue (`swapRecord` conflict UX), isolated `127.0.0.1` local Dev PDS test loop + offline multi-actor E2E/contract verification, WCAG 2.2 AA compliance verified in a **real browser** (Shadow-DOM & SSR skip-links, collapsed `<details:not([open])>` excluded from modal focus traps, `disconnectedCallback` focus restoration for lazy modals, `combobox`/`aria-activedescendant`, roving `tabindex` tablists, visible `:focus-within`/`a:focus-visible` rings), and jargon-free onboarding.
 - [ ] Atomic SQLite backups (`VACUUM INTO` + Litestream → R2) tested with real restores, `/health` + `/metrics`, auto-detecting `ALERT_WEBHOOK_URL`, Break-Glass Read-Only Lockdown, non-root container + `SIGTERM` WAL checkpoint, and 4-gate SemVer releases.
+
+## G. Protocol Fit & Polyglot Boundary Check (Appendix A)
+- [ ] **E2EE Boundary:** If mandatory zero-knowledge E2EE is required, verify the app uses Matrix, Delta Chat/Chatmail, PWS (EDV), or E2EE CRDTs rather than treating ATProto Spaces as E2EE.
+- [ ] **Real-Time / Offline Fit:** Sub-second multiplayer editing pairs ATProto with Yjs or Automerge 3 (or WebXDC for zero-internet cohorts) rather than hammering PDS commits per keystroke.
+- [ ] **Regulated Erasure & AI Privacy:** Regulated PII (FERPA/COPPA/GDPR) stays perimeter-isolated (never on public firehose/relays) and any cloud LLM gateway enforces ZDR + no-training agreements or falls back to WebGPU/institutional Ollama/vLLM.
