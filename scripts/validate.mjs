@@ -60,6 +60,12 @@ if (!readme.includes(`\`${version}\``)) {
 if (!readme.includes(`\`${lastUpdated}\``)) {
   fail(`README.md must reference current Last Updated date \`${lastUpdated}\`.`);
 }
+if (!readme.includes(`releases/download/v${version}/atproto-web-app-guide-v${version}.pdf`)) {
+  fail(`README.md must link to the current release PDF (atproto-web-app-guide-v${version}.pdf).`);
+}
+if (!readme.includes(`releases/download/v${version}/atproto-web-app-guide-v${version}.html`)) {
+  fail(`README.md must link to the current release HTML (atproto-web-app-guide-v${version}.html).`);
+}
 
 const changelog = readUtf8('CHANGELOG.md');
 if (!changelog.includes(`## [${version}]`)) {

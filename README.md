@@ -6,6 +6,15 @@ A practical, vendor-neutral engineering handbook—and installable AI Agent Skil
 
 Whether you are starting from a blank folder (from a \$0 static SPA to a multi-app suite) or auditing an existing ATProto application for security, interoperability, AI workflows, and operational resilience, this guide provides concrete trade-offs and actionable checklists for both humans and AI coding agents.
 
+## Read or Download the Guide
+
+| Format | Direct Link | Best For |
+| :--- | :--- | :--- |
+| **PDF (`v0.5.0`)** | [**Download Complete PDF** (`atproto-web-app-guide-v0.5.0.pdf`)](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.pdf) | Printing, offline reading, tablets, and sharing |
+| **Single-File HTML (`v0.5.0`)** | [**Download Standalone HTML** (`atproto-web-app-guide-v0.5.0.html`)](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.html) | Offline browser reading with instant `Ctrl+F` search across all 11 chapters |
+| **Markdown (GitHub)** | [**Browse All Chapters (`guide/`)**](guide/) · [**Start at Chapter 1**](guide/01-architecture-tiers-and-costs.md) · [Table of Contents](#table-of-contents) | Reading directly on GitHub, deep-linking sections, or feeding into AI agents |
+| **GitHub Releases** | [**Latest Release (`v0.5.0`)**](https://github.com/diglearning/atproto-app-guide/releases/latest) | Release notes, SHA-256 digests, and archive downloads |
+
 ---
 
 ## Two Ways to Use This Guide
@@ -100,9 +109,10 @@ Or copy `skills/atproto-web-app-guide/` into your repository's `.agents/skills/`
 
 ## PDF & Offline Editions
 
-- **GitHub Releases:** Every tagged release (`vX.Y.Z`) automatically compiles and attaches:
-  - `atproto-web-app-guide-vX.Y.Z.pdf` — print-formatted complete handbook with cover metadata, table of contents, how-to-use intro, and page numbers.
-  - `atproto-web-app-guide-vX.Y.Z.html` — single-file offline-readable HTML edition.
+- **Latest Release ([`v0.5.0`](https://github.com/diglearning/atproto-app-guide/releases/latest)):** Every tagged release automatically compiles and attaches:
+  - [**`atproto-web-app-guide-v0.5.0.pdf`**](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.pdf) — print-formatted complete handbook with cover metadata, table of contents, how-to-use intro, and page numbers.
+  - [**`atproto-web-app-guide-v0.5.0.html`**](https://github.com/diglearning/atproto-app-guide/releases/download/v0.5.0/atproto-web-app-guide-v0.5.0.html) — single-file offline-readable HTML edition.
+  - [**Markdown source (`guide/`)**](guide/) — individual chapters for direct browsing or AI agent consumption.
 - **Build Locally (Node.js 20+, zero npm install required):**
   ```bash
   # Validate internal links, metadata dates/versions, and SKILL.md frontmatter
