@@ -1,6 +1,6 @@
 # Chapter 11: Adversarial Pre-Launch Reviews (Stateless Multi-Lens Audits)
 
-> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.5.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Passing unit tests and linting proves that the code you wrote behaves the way you *expected*. It does **not** prove that an attacker cannot bypass your sanitizer, steal private records via a public backlink join, hijack an admin session with a spoofed handle, or break every self-hoster's database on upgrade.
 

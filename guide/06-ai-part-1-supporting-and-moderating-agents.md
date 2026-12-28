@@ -1,6 +1,6 @@
 # Chapter 6: AI Integration Part 1 — AI-Assisted Development & Supporting External Agents
 
-> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.5.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 AI touches modern AT Protocol apps in **four distinct places**:
 1. **Building & Auditing the App (this chapter):** Using AI coding agents safely to design Lexicons, write code, and audit existing ATProto codebases.

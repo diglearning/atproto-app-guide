@@ -7,6 +7,15 @@ This project uses [Semantic Versioning](https://semver.org/) for handbook editio
 - **MINOR** (`0.X.0`): New chapters, new architecture patterns, updated cost/ecosystem benchmarks, or expanded skill checklists.
 - **PATCH** (`0.0.X`): Typo fixes, link updates, errata, and clarifications.
 
+## [0.5.0] - 2026-12-27
+
+### Added
+- **ATProto Spaces Public Beta, Pure PDS-Only Custody & E2EE Trade-Offs (Ch. 5):** Detailed `@atproto/lex-space` primitives (`SpaceClient`, `SpaceManager`, `SpaceReader`, `listWriters`, `"type": "space"` Lexicons, and `managedspace` delegated authorization), an AppView-hosted private storage vs. pure public/unlisted AppView comparison (including server-side DID→PDS capability checks), and an honest E2EE trade-off matrix (Germ, `atmessaging-proto`, key-loss/group-churn/browser-XSS realities, and reserving optional `encrypted` Lexicon envelopes).
+- **Offline Web, Desktop & Mobile Local-First Sync + CRDTs on PDS (Ch. 9):** Clarified why offline PWAs, Tauri desktop apps, and Capacitor mobile apps need neither a local AppView nor a local PDS server (swappable `LocalStorageAdapter` + direct client-to-PDS sync + bulk PDS push), compared **Yjs** (~29 KB lazy-loaded) vs. **Automerge** vs. **Loro**, and documented compacted snapshots alongside canonical Markdown/JSON with external-edit reconciliation and CID-unchanged offline preservation.
+- **Multi-PDS Onboarding & Institutional PDS Allowlists (Ch. 2):** Documented `prompt=create` multi-PDS signup cards alongside optional `ALLOWED_PDS_HOSTS` + OIDC/SSO bridges for schools and organizations.
+- **Running & Offering a Self-Hosted ATProto PDS (Ch. 10):** Added a comprehensive section comparing Bluesky Reference PDS, **Tranquil PDS** (Rust, Passkeys, SSO/OIDC, delegation), and **Cocoon** (Go), realistic $4–$10/mo VPS + R2 + SMTP budgets, why separating user handle domains (`user.example.social`) from app domains (`app.example.org`) prevents cookie/reputation hazards, and an operator legal/safety checklist covering **DMCA Safe Harbor**, **CSAM/NCMEC** (why small PDSes must stay invite-only/verified), **GDPR**, and **FERPA/COPPA**.
+- **Updated Bundled Agent Skill (`SKILL.md`):** Synced guardrails and chapter lookups for Pure PDS-Only Spaces, E2EE optional envelopes, CRDTs on PDS, and self-hosted PDS operator boundaries.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added

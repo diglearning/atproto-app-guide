@@ -1,6 +1,6 @@
 # Chapter 2: Identity, OAuth 2.1, Sessions & Cross-Subdomain SSO
 
-> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.5.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Identity is the foundation of AT Protocol's portability. Getting handles, DIDs, and OAuth 2.1 right from day one prevents painful database migrations and security incidents later.
 
@@ -119,7 +119,8 @@ ATProto OAuth servers treat `localhost` specially under RFC 8252:
 A public sign-in button shouldn't force your server to accept unlimited unvetted registrations:
 - **Sign-In vs. Server Access:** Any ATProto user has an account on their PDS, but your AppView controls *who gets write/indexing/hosting privileges* on your instance.
 - **Safe Default for Self-Hosters:** Ship with **open sign-ins / self-registration configurable** (`open`, `invite-only`, or `allowlist-only`), defaulting new production deployments to `invite-only` or admin-approved until the operator configures rate limits and moderation.
-- **Clear Account Creation Path:** For newcomers without an ATProto account, show a plain-language *"New here? Create a free account"* flow linking to trusted PDS providers (or your own PDS invite code flow) without drowning them in protocol terminology.
+- **Clear Account Creation Path (Multi-PDS Onboarding):** For newcomers without an ATProto account, show a plain-language *"New here? Create a free account"* flow offering 1-click OAuth signup cards (`prompt=create`) across trusted PDS providers—such as Bluesky (`bsky.social`), federated community PDSes, or your own organization's PDS—without drowning them in protocol terminology.
+- **Optional Institutional PDS Allowlist & SSO Bridges:** Schools, universities, and organizations self-hosting their own PDS (e.g., an institutional PDS paired with OIDC/SAML SSO via Google Workspace or Microsoft Entra) may want all members on an institutional account. Expose an optional `ALLOWED_PDS_HOSTS` config (default: open to any PDS) so institutional operators can optionally restrict sign-in and account creation to their own PDS while keeping community deployments open to the entire Atmosphere.
 
 ---
 

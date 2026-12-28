@@ -1,6 +1,6 @@
 # Chapter 4: AppViews, Firehose Ingestion, Backfill & Standard XRPC
 
-> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.5.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 If you choose Tier 3 or Tier 4 (a custom AppView), your server's core job is turning decentralized PDS mutations into a fast, consistent, queryable index—and exposing standard XRPC endpoints so other clients and tools can query it too.
 

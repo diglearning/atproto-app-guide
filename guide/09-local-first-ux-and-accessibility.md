@@ -1,6 +1,6 @@
 # Chapter 9: Local-First UX, Offline Sync, Dev PDS Testing & Accessibility
 
-> **Version:** `0.4.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
+> **Version:** `0.5.0` · **Last Updated:** `2026-12-27` · **ATProto Snapshot:** `Late 2026` · **Maturity:** `Stable`
 
 Great ATProto architecture is invisible to end users. Everyday visitors do not care about DIDs, Lexicons, CAR files, or Jetstream cursors—they care that the app loads instantly, works on flaky Wi-Fi, doesn't lose their writing, works with a keyboard and screen reader, and makes signing in painless.
 
@@ -41,6 +41,32 @@ Network latency to a remote PDS (or riding a train with spotty connectivity) sho
 4. **Progressive Quick Capture (PWA Share Target & Bookmarklet):**
    - Register `share_target` in `manifest.webmanifest` so mobile users can share URLs directly from their browser or social apps into your PWA's quick-importer.
 
+### Offline-First Web, Desktop (Tauri) & Mobile (Capacitor) Without Local Servers
+
+A common misconception is that building an offline-capable desktop or mobile ATProto app requires bundling a local AppView server or a local PDS server on the user's device. **It requires neither.**
+
+Instead, design your client around a **swappable `LocalStorageAdapter`** interface:
+- **Web / PWA:** Backed by owner-scoped **IndexedDB** (`Dexie.js`) or **OPFS + SQLite-Wasm** + an in-browser search index (e.g., MiniSearch). Coordinate multi-tab writes with `navigator.locks` or `BroadcastChannel` so two open tabs never clobber each other.
+- **Desktop (Tauri) / Mobile (Capacitor):** Implement the exact same `LocalStorageAdapter` over native embedded SQLite (or local Markdown files on disk) with zero UI changes.
+- **Direct Client-to-PDS Sync:** When online, the client syncs *the user's own* public workspaces directly against `com.atproto.repo.*` and private Spaces directly against `com.atproto.space.*`—working 100% offline even if your public AppView is unreachable. Pair this with an idempotent **Bulk Push / Export-to-PDS** tool (UI button + `--dry-run` CLI) so users can seamlessly move existing AppView or local data into their PDS.
+
+### Layering CRDTs (Yjs vs. Automerge vs. Loro) onto ATProto PDSes
+
+Standard ATProto records are CRUD documents with `swapRecord` optimistic concurrency. If your users edit long-form text offline across multiple devices (or you want a clean path to future real-time collaborative editing without rewriting your data model), layer a CRDT engine on top of your PDS:
+
+| CRDT Engine | Bundle Footprint (gzip) | Strengths for ATProto Web Apps | Trade-Offs |
+| :--- | :---: | :--- | :--- |
+| **Yjs** *(best default for web editors)* | **~29 KB** (pure JS, easily lazy-loaded) | First-class TipTap/ProseMirror & CodeMirror 6 bindings; zero WASM overhead; tiny lazy chunk (`0 B` for anonymous readers) | Requires explicit snapshot compaction and base-hash tracking for external non-CRDT edits |
+| **Automerge** | **~1.15 MB** (Rust + WASM) | Git-like change history, branches/merges, rich JSON document model | Heavy WASM bundle; slower cold start on low-end mobile browsers |
+| **Loro** | **~1.5 MB** (Rust + WASM) | Fast time-travel, Fugue text merging, native movable trees/lists | Heaviest WASM payload; newer editor ecosystem bindings |
+
+#### Proven ATProto + CRDT Persistence Pattern
+1. **Keep Canonical Human-Readable Text Primary:** Always store clean Markdown or structured JSON directly in your canonical ATProto record (`body`, `title`, etc.) so other ATProto apps, SSR renderers, search indexers, and AI/MCP tools can read and edit it without understanding CRDT binary formats.
+2. **Store Compacted Snapshots (Never Unbounded Logs):** Storing every keystroke update as a separate ATProto record bloats the repository commit tree. Periodically write a single compacted `Y.encodeStateAsUpdate(doc)` snapshot (`bytes`, capped) paired with a SHA-256 `crdtBaseHash` of the Markdown text when that snapshot was produced.
+3. **Reconcile External Non-CRDT Edits Safely:** When syncing a remote record whose Markdown text changed without matching `crdtBaseHash` (e.g., edited by an AI agent, MCP tool, or another ATProto client), splice the minimal diff from the remote snapshot onto a peer `Y.Doc` and merge into the local `Y.Doc`—preserving both external edits and concurrent local offline edits.
+4. **Preserve Offline Edits When Remote `cid` Is Unchanged:** If a user edited locally while offline and the remote PDS record's `cid` has **not** changed since they went offline, never overwrite their local pending `Y.Doc` with the stale remote Markdown!
+5. **Lazy-Load Only for Editors & Sync:** Dynamically `import("yjs")` only when opening the editor or authenticated sync engine so anonymous public readers download `0 B` of CRDT code.
+
 ---
 
 ## 9.3 Isolated Local Dev PDS Testing
@@ -48,7 +74,7 @@ Network latency to a remote PDS (or riding a train with spotty connectivity) sho
 Never run automated integration tests or prototype experiments against real public ATProto accounts or production PDSes!
 
 ### Recommended Local Dev Loop
-1. **Run a Local Dev PDS** (either the official `@atproto/pds` in Docker or a lightweight local mock PDS implementing `com.atproto.repo.*`, `com.atproto.server.*`, OAuth loopback, and a local WebSocket event stream on `http://127.0.0.1:2583`).
+1. **Run a Local Dev PDS** (either the official `@atproto/pds` in Docker or a lightweight local mock PDS implementing `com.atproto.repo.*`, `com.atproto.server.*`, isolated `com.atproto.space.*` / `com.atproto.memberspace.*` simulator endpoints tagged `simulator: true` and excluded from the public firehose, OAuth loopback, and a local WebSocket event stream on `http://127.0.0.1:2583`).
 2. **Bind Everything to `127.0.0.1`:** Follow RFC 8252 loopback rules consistently across your Dev PDS (`127.0.0.1:2583`), AppView (`127.0.0.1:3001`), and frontend (`127.0.0.1:5173`).
 3. **Seed Realistic Test Fixtures:** Include a one-command seed script that creates 2–3 local test accounts (owner, contributor, blocked user), sample records across every Lexicon type, and edge cases (long Unicode text, missing optional fields, deleted records).
 ### 4. Automated Verification Pyramid (Unit, Contract, Performance & Live Browser)
